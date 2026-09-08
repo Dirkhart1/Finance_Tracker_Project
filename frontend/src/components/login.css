@@ -1,0 +1,134 @@
+
+body{
+    
+    margin: 0;
+    padding: 0;
+    font-family: "Inter", sans-serif;
+    overflow: hidden; /* Hide scrollbars */
+
+}
+img{
+    min-width: 100%;
+    min-height: 100%;
+    position: absolute;
+    object-fit: cover;
+    z-index: -1;
+    
+}
+header{
+    margin-left: 20%;
+
+    font-size: 32px;
+    font-weight: bold;
+}
+.login_container {
+    display: flex;
+
+    align-items: center;
+    height: 100vh;
+    top: -10px;
+}
+
+.login_form {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    
+    align-items: left;
+    min-width: 500px;
+    width: auto;
+    height: 100%;
+    background-color: white;
+    box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.1);
+}
+
+.login_header {
+    margin-left: 20%;
+    width: auto;
+    margin-right: 20%;
+    font-size: 24px;
+    font-weight: bold;
+    margin-bottom: 5px;
+}
+
+.login_parameters {
+    flex-direction: column;
+
+    margin-left: 20%;
+    width: auto;
+    margin-right: 20%;
+    background-color: white;
+    border-radius: 6px;
+    border-width: 1px;
+    margin-bottom: 10px;
+    padding-top: 20px;
+    padding-bottom: 20px;
+    padding-left: 10px;
+
+    font-size:16px
+}
+
+.login_button{
+    margin-top: 20px;
+    margin-left: 20%;
+    width: auto;
+    margin-right: 20%;
+    background-color: #5e68ff;
+    color: rgb(255, 255, 255);
+    font-weight: bold;
+    padding: 20px 20px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+}
+.login_button:hover {
+    background-color: #454ec7;
+    }
+
+.login_subtext {
+    margin-left: 20%;
+    width: auto;
+    margin-right: 20%;
+    font-size: 14px;
+    color: rgb(0, 0, 0);
+    margin-top: 10px;
+}
+
+.register_link {
+    color: #5e68ff;
+    text-decoration: none;
+    font-weight: bold;
+}
+.register_link:hover {
+    color: #454ec7;}
+
+.message {
+    margin-left: 20%;
+    width: auto;
+    margin-right: 20%;
+    font-size: 14px;
+    margin-top: 10px;
+}   
+
+.loginImage {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 50%;
+    height: 100%;
+    object-fit: cover;
+    z-index: -1;
+}
+
+.loginImage img.active{
+    opacity: 1;
+}
+
+.slideshow img {
+    opacity: 0;
+    transition: opacity 2.5s ease-out;
+}
+
+.slideshow img.active{
+    opacity: 1;
+}
