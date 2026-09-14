@@ -1,50 +1,312 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,100;0,300;0,400;0,700;0,900;1,100;1,300;1,400;1,700;1,900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/frontend/src/components/dashboard.css">
-    <title>Dashboard Test</title>
+
+  <link rel="stylesheet" href="/frontend/src/components/dashboard.css">
+  <title>Dashboard Test</title>
 </head>
 
 <body>
-    <aside class="dashboard_sidebar">
-        <div class="dashboard_sidebar_contents">
-        <p class="title">Finance Tracker</p>
-        <p class="subtitle">workspace</p>
-        <button class="sidebar_button"> Overview</button>
-        <button class="sidebar_button"> Transactions</button>
-        <button class="sidebar_button"> Budget</button>
-        <button class="sidebar_button"> Accounts</button>
-        <button class="sidebar_button"> Help</button>
+
+  <div class="app">
+
+    <!-- Sidebar --->
+
+    <aside class="sidebar">
+
+      <div class="brand">
+        <div class="brand-icon">/|\</div>
+        <span class="brand-name">FinTracker</span>
+      </div>
+
+      <div class="nav-label">
+        Workspace
+      </div>
+
+      <nav class="nav">
+
+        <a href="#" class="nav-item active">
+          <span class="nav-icon">▦</span>
+          <span>Overview</span>
+        </a>
+
+        <a href="#" class="nav-item">
+          <span class="nav-icon">⇄</span>
+          <span>Transactions</span>
+        </a>
+
+        <a href="#" class="nav-item">
+          <span class="nav-icon">◎</span>
+          <span>Budget</span>
+        </a>
+
+        <a href="#" class="nav-item">
+          <span class="nav-icon">◇</span>
+          <span>Accounts</span>
+        </a>
+
+        <a href="#" class="nav-item">
+          <span class="nav-icon">◇</span>
+          <span>Help</span>
+        </a>
+
+      </nav>
+
+    </aside>
+
+
+    <!-- Topbar --->
+
+    <header class="topbar">
+
+      <div class="page-title">
+        Overview
+      </div>
+
+      <div class="topbar-actions">
+
+        <button class="icon-button">
+          +
+        </button>
+
+        <div class="avatar">
+          PF
         </div>
-    </aside> 
-    <div class="top_bar">
-        <div class="top_bar_header">
-            <div class="top_bar_contents">
-                <div class="top_bar-left">
-                    <h1>This is a test to find a text</h1>
-                </div>
-                <div class="top_bar_right">
-                    <p> text test</p>
-                </div>
+
+      </div>
+
+    </header>
+
+
+    <!-- Main --->
+
+    <main class="main">
+
+      <div class="content">
+
+        <div class="heading">
+          <h1>Financial Overview</h1>
+          <p>September 2026 · Financial snapshot</p>
+        </div>
+
+
+        <!-- Stat Cards --->
+
+        <section class="stats">
+
+          <div class="card stat-card">
+            <div class="stat-label">
+              Total Income
             </div>
 
-        </div>
+            <div class="stat-value">
+              $13,100
+            </div>
 
-     </div>
+            <div class="stat-meta">
+              Sep 2026
+            </div>
+          </div>
 
-     <div class="dashboard_contents">
-        <div class="dashboard_contents_widgets">
-            <p>content 1</p>
-            <p>content 2</p>
-            <p>content 3</p>
-        </div>
-     </div>
+
+          <div class="card stat-card">
+            <div class="stat-label">
+              Total Expenses
+            </div>
+
+            <div class="stat-value">
+              $7,900
+            </div>
+
+            <div class="stat-meta">
+              Sep 2026
+            </div>
+          </div>
+
+
+          <div class="card stat-card">
+            <div class="stat-label">
+              Net Savings
+            </div>
+
+            <div class="stat-value">
+              $5,200
+            </div>
+
+            <div class="stat-meta">
+              39.7% savings rate
+            </div>
+          </div>
+
+
+          <div class="card stat-card">
+            <div class="stat-label">
+              Net Worth
+            </div>
+
+            <div class="stat-value">
+              $308,770
+            </div>
+
+            <div class="stat-meta">
+              +$4,210 this month
+            </div>
+          </div>
+
+        </section>
+
+
+        <!-- Dashboard Content -->
+
+        <section class="dashboard-grid">
+
+
+          <!-- Chart -->
+
+          <div class="card panel">
+
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">
+                  Income vs Expenses
+                </h2>
+
+                <div class="panel-subtitle">
+                  Monthly comparison
+                </div>
+              </div>
+            </div>
+
+
+            <div class="chart">
+
+              <div class="chart-grid">
+                <div class="chart-line"></div>
+                <div class="chart-line"></div>
+                <div class="chart-line"></div>
+                <div class="chart-line"></div>
+                <div class="chart-line"></div>
+              </div>
+
+              <div class="bars">
+
+                <div class="bar" style="height: 48%"></div>
+                <div class="bar" style="height: 56%"></div>
+                <div class="bar" style="height: 43%"></div>
+                <div class="bar" style="height: 67%"></div>
+                <div class="bar" style="height: 74%"></div>
+                <div class="bar" style="height: 61%"></div>
+                <div class="bar" style="height: 82%"></div>
+                <div class="bar" style="height: 72%"></div>
+                <div class="bar" style="height: 90%"></div>
+
+              </div>
+
+            </div>
+
+            <div class="chart-labels">
+              <span>Jan</span>
+              <span>Feb</span>
+              <span>Mar</span>
+              <span>Apr</span>
+              <span>May</span>
+              <span>Jun</span>
+              <span>Jul</span>
+              <span>Aug</span>
+              <span>Sep</span>
+            </div>
+
+          </div>
+
+
+          <!-- Breakdown -->
+
+          <div class="card panel">
+
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">
+                  Spending Breakdown
+                </h2>
+
+                <div class="panel-subtitle">
+                  September 2026
+                </div>
+              </div>
+            </div>
+
+
+            <div class="breakdown">
+
+              <div class="donut"></div>
+
+              <div class="breakdown-list">
+
+                <div class="breakdown-item">
+                  <div class="breakdown-name">
+                    <span class="dot"></span>
+                    Housing
+                  </div>
+                  <span class="breakdown-value">$2,400</span>
+                </div>
+
+                <div class="breakdown-item">
+                  <div class="breakdown-name">
+                    <span class="dot"></span>
+                    Food
+                  </div>
+                  <span class="breakdown-value">$1,100</span>
+                </div>
+
+                <div class="breakdown-item">
+                  <div class="breakdown-name">
+                    <span class="dot"></span>
+                    Transport
+                  </div>
+                  <span class="breakdown-value">$680</span>
+                </div>
+
+                <div class="breakdown-item">
+                  <div class="breakdown-name">
+                    <span class="dot"></span>
+                    Healthcare
+                  </div>
+                  <span class="breakdown-value">$420</span>
+                </div>
+
+                <div class="breakdown-item">
+                  <div class="breakdown-name">
+                    <span class="dot"></span>
+                    Entertainment
+                  </div>
+                  <span class="breakdown-value">$310</span>
+                </div>
+
+                <div class="breakdown-item">
+                  <div class="breakdown-name">
+                    <span class="dot"></span>
+                    Other
+                  </div>
+                  <span class="breakdown-value">$990</span>
+                </div>
+
+              </div>
+
+            </div>
+
+          </div>
+
+        </section>
+
+      </div>
+
+    </main>
+
+  </div>
+
 </body>
-    
-<script src=""></script>
 
+<script src="frontend/src/services/dashboard.js"></script>
 
 </html>
