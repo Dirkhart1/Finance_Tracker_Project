@@ -11,6 +11,11 @@ header{
     font-size: 32px;
     font-weight: bold;
     margin-bottom: 12px;
+    color: #1b6fde;
+}
+
+p{
+    color: #1b6fde;
 }
 
 .login_page {
@@ -27,7 +32,7 @@ header{
 .login_form {
     width: 400px;
     max-width: calc(100% - 32px);
-    min-height: 450px;
+    min-height: 600px;
 
     box-sizing: border-box;
 
@@ -37,7 +42,9 @@ header{
     justify-content: center;
 
     background-color: white;
-    border-radius: 8px;
+    border-radius: 20px;
+
+    
 }
 
 .login_header {
@@ -64,8 +71,12 @@ header{
     padding-left: 10px;
 
     font-size:16px
-}
 
+
+}
+.login_parameters:focus{
+    color: black;
+}
 .login_button{
     margin-top: 20px;
     margin-left: 20%;
