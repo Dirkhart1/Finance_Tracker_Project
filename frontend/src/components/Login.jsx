@@ -1,8 +1,9 @@
 import { useNavigate } from 'react-router-dom'
-import './login.css'
+import { Link } from 'react-router-dom'
+import './style/login.css'
 
 function Login() {
-  
+
   const navigate = useNavigate()
 
   const handleLogin = (event) => {
@@ -50,12 +51,10 @@ function Login() {
 
         <p className="login_subtext">
           Don't have an account?{' '}
-          <a href="/register" className="register_link">
+          <Link to="/register" className="register_link">
             Register
-          </a>
+          </Link>
         </p>
-
-        <p id="message" className="message"></p>
 
       </form>
     </div>

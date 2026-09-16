@@ -1,10 +1,3 @@
+1. Allow a change in the dashboard when the tabs are selected
 
-1. Login Page
-
-Create a temp database that takes email and password.
-
-Create a account creation page that creates the data and moves it into the database.
-
-Temp javascript datas to make that happem
-
-2. Gte node.js going
+2. Provide basic structure for the tabs.
