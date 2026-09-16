@@ -1,0 +1,53 @@
+
+.transaction-table{
+    width: 100%;
+    background-color: rgb(0, 0, 0);
+    
+    }
+
+th{
+    background-color: rgb(95, 96, 118);
+    width: 100%;
+
+}
+
+td{
+    background-color: rgb(137, 117, 117);
+    color: white;
+}
+
+.button-row{
+    display: flex;
+    width: 100%;
+}
+.add-button{
+    color: aliceblue;
+    background-color: grey;
+    float: right;
+    margin-bottom: 5px;
+
+}
+
+
+
+.type-slot{
+    text-align: center;
+    width: 10%;
+}
+
+.desc-slot{
+    text-align: left;
+    width: 60%;
+}
+
+.amount-slot{
+    text-align: center;
+    width: 10%;
+}
+
+.date-slot{
+    text-align: center;
+    width: 10%;
+
+}
+                 
