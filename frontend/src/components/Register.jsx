@@ -8,10 +8,10 @@ function Register() {
         event.preventDefault();
 
         const formData = new FormData(event.target);
-        const email = formData.get("email");
+        const user = formData.get("user");
         const password = formData.get("password");
 
-        console.log("Email:", email);
+        console.log("user:", user);
         console.log("Password:", password);
 
         // Add your login API request here
