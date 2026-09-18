@@ -1,2 +1,4 @@
 flask
 flask-cors
+sql
+mysql-connector-python

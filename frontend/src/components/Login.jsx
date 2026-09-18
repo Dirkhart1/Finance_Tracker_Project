@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import './style/login.css';
 
 function Login() {
-  const [email, setEmail] = useState("");
+  const [user, setUser] = useState("");
   const [password, setPassword] = useState("");
 
   const navigate = useNavigate();
@@ -18,7 +18,7 @@ function Login() {
           "Content-Type": "application/json"
         },
         body: JSON.stringify({
-          email,
+          user,
           password
         })
       });
@@ -61,8 +61,8 @@ function Login() {
           className="login_parameters"
           placeholder="john@example.com"
           name="user"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
+          value={user}
+          onChange={(e) => setUser(e.target.value)}
           required
         />
 
