@@ -78,7 +78,7 @@ input {
   border-right: 1px solid var(--border);
 
   padding: 24px 12px;
-  min-height: 150vh;
+  min-height: 100vh;
 }
 
 .brand {
@@ -166,6 +166,23 @@ input {
   color: var(--text);
 }
 
+.logout-div{
+  display: flex;
+  flex-direction: column;
+
+}
+.logout-button{
+  height: 40px;
+  padding: 0 11px;
+  width: 100%;
+  font-size: 13px;
+  margin-top: 100% ;
+
+
+  color: var(--text-muted);
+  background-color: var(--topbar);
+  border-radius: 8px;
+}
 
 /* Topbar */
 

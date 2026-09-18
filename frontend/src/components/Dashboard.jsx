@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { useNavigate } from "react-router-dom";
+
 import './style/dashboard.css'
 
 import Overview from './Overview'
@@ -42,6 +44,12 @@ function Dashboard() {
 
   const activeTabLabel = tabs.find((tab) => tab.id === activeTab)?.label || 'Overview';
 
+  const navigate = useNavigate();
+
+  const handleLogout = () => {
+    localStorage.removeItem("loggedIn");
+    navigate("/");
+  };
 
   return (
     <div className="app">
@@ -73,6 +81,12 @@ function Dashboard() {
             </button>
           ))}
         </nav>
+
+        <div className="logout-div">
+          <button onClick={handleLogout} className="logout-button" >
+            Log Out
+          </button>
+        </div>
 
       </aside>
 
