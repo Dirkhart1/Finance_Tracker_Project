@@ -17,7 +17,7 @@ p {
     justify-content: center;
     align-items: center;
 
-    background-color: #888;
+    background-color: #dca082;
 }
 
 .login_form {
@@ -34,6 +34,8 @@ p {
 
     background-color: white;
     border-radius: 20px;
+
+    box-shadow: 0 0px 8px 0 black;
 
 
 }

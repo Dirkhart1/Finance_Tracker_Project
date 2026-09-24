@@ -33,8 +33,9 @@ create table accounts
   created_date DATE DEFAULT (CURDATE()),
   foreign key (user_id) references users(id) on delete cascade
   );
-#insert into accounts values 
-#  ();
+  
+insert into accounts values 
+  (null, 1, 'salary', 'checkings', 157.00, 'USD', null);
 
 create table transactions
   (
@@ -47,8 +48,8 @@ create table transactions
   created_date DATE DEFAULT (CURDATE()),
   foreign key (account_id) references accounts(id) on delete cascade
   );
-#insert into transactions values
-#  ();
+insert into transactions values
+  (null, 1, 'Income', 66.00, 'Salary', 'Employer', null);
 
 --- grant select on finance.users to 'visitor'@'localhost' identified by '12345';
 drop user if exists 'visitor'@'localhost';
@@ -56,3 +57,5 @@ drop user if exists 'visitor'@'localhost';
 CREATE USER 'visitor'@'localhost' IDENTIFIED BY '12345';
 
 GRANT SELECT, INSERT, DELETE ON finance.users TO 'visitor'@'localhost';
+GRANT SELECT, INSERT, DELETE ON finance.accounts TO 'visitor'@'localhost';
+GRANT SELECT, INSERT, DELETE ON finance.transactions TO 'visitor'@'localhost';

@@ -11,12 +11,14 @@ function Login() {
   const handleLogin = async (e) => {
     e.preventDefault();
 
+  const API_URL = `http://${window.location.hostname}:5000`;
     try {
-      const res = await fetch("http://127.0.0.1:5000/login", {
+      const res = await fetch(`${API_URL}/login`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json"
         },
+        credentials: "include",
         body: JSON.stringify({
           user,
           password
@@ -26,16 +28,11 @@ function Login() {
       const data = await res.json();
 
       if (res.ok) {
-
-        // Login successful
-        localStorage.setItem("loggedIn", "true");
+        // Flask successfully authenticated the user
+        // and created the session cookie.
         navigate("/dashboard");
-
       } else {
-
-        // Login failed
-        alert(data.message || "Invalid login");
-
+        alert(data.message || "Invalid username or password");
       }
 
     } catch (error) {

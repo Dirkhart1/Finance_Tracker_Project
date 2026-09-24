@@ -12,8 +12,10 @@ function Register() {
     const handleSignUp = async (e) => {
         e.preventDefault();
 
+     const API_URL = `http://${window.location.hostname}:5000`;
+
         try {
-            const res = await fetch("http://127.0.0.1:5000/register", {
+            const res = await fetch(`${API_URL}/register`, {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json"
