@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import './style/login.css';
 
 function Login() {
-  const [email, setEmail] = useState("");
+  const [user, setUser] = useState("");
   const [password, setPassword] = useState("");
 
   const navigate = useNavigate();
@@ -12,13 +12,14 @@ function Login() {
     e.preventDefault();
 
     try {
-      const res = await fetch("http://127.0.0.1:5000/login", {
+      const res = await fetch(`/login`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json"
         },
+        credentials: "include",
         body: JSON.stringify({
-          email,
+          user,
           password
         })
       });
@@ -26,16 +27,11 @@ function Login() {
       const data = await res.json();
 
       if (res.ok) {
-
-        // Login successful
-        localStorage.setItem("loggedIn", "true");
+        // Flask successfully authenticated the user
+        // and created the session cookie.
         navigate("/dashboard");
-
       } else {
-
-        // Login failed
-        alert(data.message || "Invalid login");
-
+        alert(data.message || "Invalid username or password");
       }
 
     } catch (error) {
@@ -61,8 +57,8 @@ function Login() {
           className="login_parameters"
           placeholder="john@example.com"
           name="user"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
+          value={user}
+          onChange={(e) => setUser(e.target.value)}
           required
         />
 

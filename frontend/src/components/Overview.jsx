@@ -1,5 +1,35 @@
+import { useEffect, useState } from 'react';
 
 function Overview() {
+
+    const [accounts, setAccounts] = useState([]);
+
+
+    useEffect(() => {
+        fetch("api/accounts", {
+        credentials: "include"
+    })
+        .then(response => {
+            if (!response.ok) {
+                throw new Error(`HTTP error: ${ response.status } `);
+            }
+
+            return response.json();
+        })
+        .then(data => {
+            console.log("Accounts:", data);
+            setAccounts(data);
+        })
+        .catch(error => {
+            console.error("Error fetching accounts:", error);
+        });
+}, []);
+
+    const totalBalance = accounts.reduce(
+        (total, account) => total + Number(account.balance),
+        0
+    );
+
 
     return (
         <>
@@ -15,11 +45,14 @@ function Overview() {
 
                 <div className="card stat-card">
                     <div className="stat-label">
-                        Total Income
+                        Total Balance
                     </div>
 
                     <div className="stat-value">
-                        $13,100
+                        ${totalBalance.toLocaleString("en-US", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    })}
                     </div>
 
                     <div className="stat-meta">

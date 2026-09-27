@@ -1,82 +1,106 @@
-import { useNavigate } from 'react-router-dom'
-import { Link } from 'react-router-dom'
-
-import "./style/login.css";
+import { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import './style/login.css';
 
 function Register() {
-    const handleSubmit = (event) => {
-        event.preventDefault();
 
-        const formData = new FormData(event.target);
-        const user = formData.get("user");
-        const password = formData.get("password");
+    const [user, setUser] = useState("");
+    const [password, setPassword] = useState("");
 
-        console.log("user:", user);
-        console.log("Password:", password);
+    const navigate = useNavigate();
 
-        // Add your login API request here
+    const handleSignUp = async (e) => {
+        e.preventDefault();
+
+        try {
+            const res = await fetch(`/register`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    user,
+                    password
+                })
+            });
+
+            const data = await res.json();
+
+            if (res.ok) {
+
+                // Sign Up successful
+                navigate("/");
+                alert(data.message || "Account created");
+
+
+            } else {
+
+                // Sign Up failed
+                alert(data.message || "Sign Up Error");
+
+            }
+
+        } catch (error) {
+            console.error("Login error:", error);
+            alert("Could not connect to server");
+        }
     };
-
-    const navigate = useNavigate()
-
-    const handleSignIn = (event) => {
-        event.preventDefault()
-
-        navigate('/Login')
-    }
 
 
     return (
+
         <div className="login_page">
-            <div className="login_container">
-                <form
-                    action="/login"
-                    id="loginForm"
-                    className="login_form"
-                    onSubmit={handleSubmit}
+            <form
+                onSubmit={handleSignUp}
+                id="loginForm"
+                className="login_form"
+            >
+                <header className="header">Sign Up</header>
+
+                <p className="login_header">Username</p>
+
+                <input
+                    type="text"
+                    id="user"
+                    className="login_parameters"
+                    placeholder="john@example.com"
+                    name="user"
+                    value={user}
+                    onChange={(e) => setUser(e.target.value)}
+                    required
+                />
+
+                <p className="login_header">Password</p>
+
+                <input
+                    type="password"
+                    id="password"
+                    className="login_parameters"
+                    placeholder="Password"
+                    name="password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    required
+                />
+
+                <button
+                    type="submit"
+                    id="submit"
+                    className="login_parameters login_button"
                 >
-                    <header>Create Account</header>
+                    Login
+                </button>
 
-                    <p className="login_header">Email</p>
-
-                    <input
-                        type="text"
-                        id="email"
-                        className="login_parameters"
-                        placeholder="john@example.com"
-                        name="email"
-                        required
-                    />
-
-                    <p className="login_header">Password</p>
-
-                    <input
-                        type="password"
-                        id="password"
-                        className="login_parameters"
-                        placeholder="Password"
-                        name="password"
-                        required
-                    />
-
-                    <button
-                        type="submit"
-                        id="submit"
-                        className="login_parameters login_button"
-                    >
-                        Sign Up
-                    </button>
-
-                    <p className="login_subtext">
-                        I already have a account.{' '}
-                        <Link to="/" className="register_link">
-                            Sign In
-                        </Link>
-                    </p>
-                </form>
-            </div>
+                <p className="login_subtext">
+                    Already have a account? {" "}
+                    <Link to="/" className="register_link">
+                        Sign In
+                    </Link>
+                </p>
+            </form>
         </div>
     );
 }
+
 
 export default Register;

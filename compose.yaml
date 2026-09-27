@@ -1,0 +1,40 @@
+services:                 # Creates containers (each) with the names, frontend, backend, and db
+  frontend:
+    build:
+      context: ./frontend # Using the frontend directrory in the source code
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    depends_on:
+      - backend
+
+  backend:
+    build:
+      context: ./backend
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./backend:/app
+    depends_on:
+      - db
+    environment:
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_NAME: finance
+      DB_USER: visitor
+      DB_PASSWORD: "12345"
+
+  db:
+    image: mariadb:11
+    ports:
+      - "3306:3306"
+    environment:
+      MARIADB_ROOT_PASSWORD: "root_password"
+    volumes:
+      - mariadb_data:/var/lib/mysql
+      - ./database/finance_init.sql:/docker-entrypoint-initdb.d/finance_init.sql:ro   # from the database directory, use finance_init for the container
+
+volumes:
+  mariadb_data:     # This called the mariadb_data from 4 lines above

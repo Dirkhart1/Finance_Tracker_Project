@@ -13,7 +13,7 @@ import Help from './Help'
 function Dashboard() {
 
   const [activeTab, setActiveTab] = useState("overview");
-
+  
   const tabs = [
     {
       id: 'overview',
@@ -46,11 +46,22 @@ function Dashboard() {
 
   const navigate = useNavigate();
 
-  const handleLogout = () => {
-    localStorage.removeItem("loggedIn");
-    navigate("/");
-  };
+  const handleLogout = async () => {
+    try {
+      const res = await fetch(`/logout`, {
+        method: "POST",
+        credentials: "include"
+      });
 
+      if (res.ok) {
+        navigate("/");
+      } else {
+        console.error("Logout failed");
+      }
+    } catch (error) {
+      console.error("Logout error:", error);
+    }
+  };
   return (
     <div className="app">
 
