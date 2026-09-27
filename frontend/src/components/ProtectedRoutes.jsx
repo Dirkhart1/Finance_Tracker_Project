@@ -4,12 +4,10 @@ import { useEffect, useState } from "react";
 function ProtectedRoute({ children }) {
   const [authenticated, setAuthenticated] = useState(null);
 
-  const API_URL = `http://${window.location.hostname}:5000`;
-  
   useEffect(() => {
     const checkAuthentication = async () => {
       try {
-        const response = await fetch(`${API_URL}/me`, {
+        const response = await fetch(`/me`, {
           method: "GET",
           credentials: "include"
         });

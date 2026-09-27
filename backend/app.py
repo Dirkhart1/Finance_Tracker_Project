@@ -32,7 +32,7 @@ def login():
     password = data.get("password")
 
     connection = mysql.connector.connect(
-        host = "localhost",
+        host = "db",
         port = "3306", 
         database = "finance",
         user = "visitor",
@@ -98,7 +98,7 @@ def register():
     password = data.get("password")
 
     connection = mysql.connector.connect(
-        host = "localhost",
+        host = "db",
         port = "3306", 
         database = "finance",
         user = "visitor",
@@ -175,7 +175,7 @@ def get_accounts():
     user_id = session["id"]
 
     connection = mysql.connector.connect(
-            host = "localhost",
+            host = "db",
             port = "3306", 
             database = "finance",
             user = "visitor",

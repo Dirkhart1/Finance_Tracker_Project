@@ -11,9 +11,8 @@ function Login() {
   const handleLogin = async (e) => {
     e.preventDefault();
 
-  const API_URL = `http://${window.location.hostname}:5000`;
     try {
-      const res = await fetch(`${API_URL}/login`, {
+      const res = await fetch(`/login`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json"

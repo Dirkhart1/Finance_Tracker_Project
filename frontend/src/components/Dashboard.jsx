@@ -13,9 +13,7 @@ import Help from './Help'
 function Dashboard() {
 
   const [activeTab, setActiveTab] = useState("overview");
-
-  const API_URL = `http://${window.location.hostname}:5000`;
-
+  
   const tabs = [
     {
       id: 'overview',
@@ -50,7 +48,7 @@ function Dashboard() {
 
   const handleLogout = async () => {
     try {
-      const res = await fetch(`${API_URL}/logout`, {
+      const res = await fetch(`/logout`, {
         method: "POST",
         credentials: "include"
       });

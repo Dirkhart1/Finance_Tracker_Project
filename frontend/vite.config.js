@@ -11,7 +11,26 @@ export default defineConfig({
   },
   server: {
     proxy: {
-        "/api": "http://127.0.0.1:5000", // Proxy API calls to Flask during development
+      "/api": {
+        target: "http://backend:5000",
+        changeOrigin: true
+      },
+      "/login": {
+        target: "http://backend:5000",
+        changeOrigin: true
+      },
+      "/register": {
+        target: "http://backend:5000",
+        changeOrigin: true
+      },
+      "/me": {
+        target: "http://backend:5000",
+        changeOrigin: true
+      },
+      "/logout": {
+        target: "http://backend:5000",
+        changeOrigin: true
+      },
     },
     host: true, // Allow access from network
   }

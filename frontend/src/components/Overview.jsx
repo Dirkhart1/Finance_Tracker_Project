@@ -4,15 +4,14 @@ function Overview() {
 
     const [accounts, setAccounts] = useState([]);
 
-    const API_URL = `http://${window.location.hostname}:5000/api/accounts`;
 
     useEffect(() => {
-        fetch(API_URL, {
+        fetch("api/accounts", {
         credentials: "include"
     })
         .then(response => {
             if (!response.ok) {
-                throw new Error(`HTTP error: ${response.status}`);
+                throw new Error(`HTTP error: ${ response.status } `);
             }
 
             return response.json();
@@ -51,9 +50,9 @@ function Overview() {
 
                     <div className="stat-value">
                         ${totalBalance.toLocaleString("en-US", {
-                            minimumFractionDigits: 2,
-                            maximumFractionDigits: 2
-                        })}
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    })}
                     </div>
 
                     <div className="stat-meta">

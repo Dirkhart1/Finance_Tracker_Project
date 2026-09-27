@@ -52,10 +52,10 @@ insert into transactions values
   (null, 1, 'Income', 66.00, 'Salary', 'Employer', null);
 
 --- grant select on finance.users to 'visitor'@'localhost' identified by '12345';
-drop user if exists 'visitor'@'localhost';
+DROP USER IF EXISTS 'visitor'@'%';
 
-CREATE USER 'visitor'@'localhost' IDENTIFIED BY '12345';
+CREATE USER 'visitor'@'%' IDENTIFIED BY '12345';
 
-GRANT SELECT, INSERT, DELETE ON finance.users TO 'visitor'@'localhost';
-GRANT SELECT, INSERT, DELETE ON finance.accounts TO 'visitor'@'localhost';
-GRANT SELECT, INSERT, DELETE ON finance.transactions TO 'visitor'@'localhost';
+GRANT SELECT, INSERT, DELETE ON finance.users TO 'visitor'@'%';
+GRANT SELECT, INSERT, DELETE ON finance.accounts TO 'visitor'@'%';
+GRANT SELECT, INSERT, DELETE ON finance.transactions TO 'visitor'@'%';
