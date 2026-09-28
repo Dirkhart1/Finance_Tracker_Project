@@ -37,4 +37,4 @@ services:                 # Creates containers (each) with the names, frontend, 
       - ./database/finance_init.sql:/docker-entrypoint-initdb.d/finance_init.sql:ro   # from the database directory, use finance_init for the container
 
 volumes:
-  mariadb_data:     # This called the mariadb_data from 4 lines above
+  mariadb_data:     # This called mariadb_data from 4 lines above
