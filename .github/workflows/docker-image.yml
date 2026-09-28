@@ -4,9 +4,11 @@ on:
   push:
     branches:
       - main
+      - development-dirk
   pull_request:
     branches:
       - main
+      - development-dirk
 jobs:
   build:
     runs-on: ubuntu-latest
