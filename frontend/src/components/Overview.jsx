@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 function Overview() {
 
     const [accounts, setAccounts] = useState([]);
-
+    const [transactions, setTransactions] = useState([]);
 
     useEffect(() => {
         fetch("api/accounts", {
@@ -24,12 +24,34 @@ function Overview() {
             console.error("Error fetching accounts:", error);
         });
 }, []);
+useEffect(() => {
+        fetch("api/transactions", {
+        credentials: "include"
+    })
+        .then(response => {
+            if (!response.ok) {
+                throw new Error(`HTTP error: ${ response.status } `);
+            }
 
+            return response.json();
+        })
+        .then(data => {
+            console.log("Transactions:", data);
+            setTransactions(data);
+        })
+        .catch(error => {
+            console.error("Error fetching accounts:", error);
+        });
+}, []);
+    
     const totalBalance = accounts.reduce(
         (total, account) => total + Number(account.balance),
         0
     );
-
+    const totalExpense = transactions.reduce(
+        (total, transaction) => total + Number(transaction.amount),
+        0
+    );
 
     return (
         <>
@@ -67,9 +89,11 @@ function Overview() {
                     </div>
 
                     <div className="stat-value">
-                        $7,900
+                        ${totalExpense.toLocaleString("en-US", {
+                        	minimumFractionDigits: 2,
+                        	maximumFractionDigits: 2
+                        })}
                     </div>
-
                     <div className="stat-meta">
                         Sep 2026
                     </div>
