@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 function Overview() {
 
     const [accounts, setAccounts] = useState([]);
-    const [transactions, setTransactions] = useState([]);
+    const [savings, setSavings] = useState([]);
 
     useEffect(() => {
         fetch("api/accounts", {
@@ -25,34 +25,37 @@ function Overview() {
         });
 }, []);
 useEffect(() => {
-        fetch("api/transactions", {
-        credentials: "include"
-    })
-        .then(response => {
-            if (!response.ok) {
-                throw new Error(`HTTP error: ${ response.status } `);
-            }
-
-            return response.json();
-        })
-        .then(data => {
-            console.log("Transactions:", data);
-            setTransactions(data);
-        })
-        .catch(error => {
-            console.error("Error fetching accounts:", error);
-        });
-}, []);
-    
+	fetch("api/savings", {
+	credentials: "include"
+	})
+	.then(response => {
+		if(!response.ok){
+			throw new Error('HTTP error: ${ response.status }');
+		}
+		return response.json();
+	})
+	.then(data => {
+		console.log("Savings:", data);
+		setSavings(data);
+	})
+	.catch(error => {
+		console.error("Error fetching savings:", error);
+	});
+}, []);    
     const totalBalance = accounts.reduce(
         (total, account) => total + Number(account.balance),
         0
     );
-    const totalExpense = transactions.reduce(
-        (total, transaction) => total + Number(transaction.amount),
+    const totalSavings = savings.reduce((total, saving) => total + 
+        Number(saving.earnings) - Number(saving.expenses),
         0
     );
-
+    const totalExpense = savings.reduce(
+        (total, saving) => total + Number(saving.expenses),
+        0
+    );	
+    const savingsRate = savings.reduce((total, saving) => total +
+        (totalSavings / Number(saving.earnings)) * 100, 0);
     return (
         <>
             <div className="heading">
@@ -106,11 +109,17 @@ useEffect(() => {
                     </div>
 
                     <div className="stat-value">
-                        $5,200
+                        ${totalSavings.toLocaleString("en-US", {
+                        	minimumFractionDigits: 2,
+                        	maximumFractionDigits: 2
+                        })}
                     </div>
 
                     <div className="stat-meta">
-                        39.7% savings rate
+                        {savingsRate.toLocaleString("en-US", {
+                        	minimumFractionDigits: 2,
+                        	maximumFractionDigits: 2
+                        })}% savings rate
                     </div>
                 </div>
 

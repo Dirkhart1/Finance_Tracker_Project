@@ -196,8 +196,8 @@ def get_accounts():
     connection.close()
 
     return jsonify(accounts), 200
-@app.route("/api/transactions")
-def get_transactions():
+@app.route("/api/savings")
+def get_savings():
     user_id = session["id"]
     connection = mysql.connector.connect(
         host = "db",
@@ -206,27 +206,20 @@ def get_transactions():
         user = "visitor",
         password = "12345")
     stmt = connection.cursor(dictionary=True)
-    #   This query statement performs two 'select' methods in order to obtain
-    # the values under the 'amount' column that have a 'transaction_type'
-    # value 'Payment' and also belonging to some specfied user value under 'id'
-    # along the same row. Note, the expression within the parentheses '()' is
-    # executed first and replaced by the resulting dataset or matrix.
+    #   This SQL statement returns the amount of earnings ('earnings' column)
+    # and expenses ('expenses' column) recieved, both belonging to a specific
+    # user (by the expression 'A.user_id = %s').
     query = """
-        select M.amount from (select A.user_id, T.transaction_type, T.amount
-        from transactions as T left join accounts as A on T.account_id = A.id)
-        as M left join users as U on M.user_id = U.id where M.transaction_type
-        = 'Payment' and U.id = %s
-    """
+        select sum(case when transaction_type = 'Income' then T.amount else 0
+        end) as earnings, sum(case when transaction_type = 'Payment' then
+        T.amount else 0 end) as expenses from transactions as T left join
+        accounts as A on T.account_id = A.id where A.user_id = %s;
+        """
     stmt.execute(query, (user_id,))
-    transactions = stmt.fetchall()
-    #   This if statement checks if there are any 'Payment' transactions,
-    # if there isn't any, 'transactions' will have a value of zero under
-    # 'amount'.
-    if len(transactions) == 0:
-        transactions = [{"amount": 0}]
+    savings = stmt.fetchall()
     stmt.close()
     connection.close()
-    return jsonify(transactions), 200
+    return jsonify(savings), 200
 if __name__ == "__main__":
     app.run(debug=True, 
             host="0.0.0.0",
