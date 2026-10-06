@@ -18,27 +18,27 @@ function Dashboard() {
     {
       id: 'overview',
       label: 'Overview',
-      icon: '▦',
+      icon: '=',
     },
     {
       id: 'transactions',
       label: 'Transactions',
-      icon: '⇄',
+      icon: '=',
     },
     {
       id: 'budget',
       label: 'Budget',
-      icon: '◎',
+      icon: '=',
     },
     {
       id: 'accounts',
       label: 'Accounts',
-      icon: '◇',
+      icon: '=',
     },
     {
       id: 'help',
       label: 'Help',
-      icon: '◇',
+      icon: '=',
     },
   ]
 
@@ -71,7 +71,7 @@ function Dashboard() {
 
         <div className="brand">
           <div className="brand-icon">/|\</div>
-          <span className="brand-name">FinTracker</span>
+          <span className="brand-name">Penny Pincher</span>
         </div>
 
         <div className="nav-label">

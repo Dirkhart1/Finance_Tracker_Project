@@ -35,21 +35,23 @@ create table accounts
   );
   
 insert into accounts values 
-  (null, 1, 'salary', 'checkings', 157.00, 'USD', null);
+  (null, 1, 'Checkings', 'checkings', 0, 'USD', null);
 
-create table transactions
-  (
-  id integer unsigned auto_increment primary key,
-  account_id integer unsigned not null,
-  transaction_type varchar(50) not null,
-  amount double not null,
-  description varchar(150),
-  payee varchar(150),
-  created_date DATE DEFAULT (CURDATE()),
-  foreign key (account_id) references accounts(id) on delete cascade
-  );
-insert into transactions values
-  (null, 1, 'Income', 66.00, 'Salary', 'Employer', null);
+
+CREATE TABLE transactions
+(
+    id INTEGER UNSIGNED AUTO_INCREMENT PRIMARY KEY, 
+    account_id INTEGER UNSIGNED NOT NULL,
+    transaction_type VARCHAR(50) NOT NULL,
+    amount DECIMAL(12,2) NOT NULL,
+    description VARCHAR(150),
+    payee VARCHAR(150),
+    transaction_date DATE NOT NULL,
+    check_number VARCHAR(50),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (account_id) REFERENCES accounts(id) ON DELETE CASCADE
+);
+INSERT INTO transactions VALUES ( 1, 'Income', 66.00, 'Salary', 'Employer', '2026-09-16', NULL, 'Posted');
 
 --- grant select on finance.users to 'visitor'@'localhost' identified by '12345';
 DROP USER IF EXISTS 'visitor'@'%';
