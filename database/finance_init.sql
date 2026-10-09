@@ -51,7 +51,7 @@ CREATE TABLE transactions
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (account_id) REFERENCES accounts(id) ON DELETE CASCADE
 );
-INSERT INTO transactions VALUES ( 1, 'Income', 66.00, 'Salary', 'Employer', '2026-09-16', NULL, 'Posted');
+INSERT INTO transactions VALUES ( 1, 1,'Income', 66.00, 'Salary', 'Employer', '2026-09-16', NULL, NULL);
 
 --- grant select on finance.users to 'visitor'@'localhost' identified by '12345';
 DROP USER IF EXISTS 'visitor'@'%';
