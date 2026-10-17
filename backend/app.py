@@ -220,6 +220,71 @@ def get_savings():
     stmt.close()
     connection.close()
     return jsonify(savings), 200
+@app.route("/api/bargraph", methods = ["POST"])
+def BarGraph():
+    user_id = session["id"]
+    data = request.get_json()
+    month = data.get("month")
+    year = data.get("year")
+    saving_rates = {}
+    if not str(year).isdigit():
+        return jsonify({"message": "invalid year"}), 401
+    if not str(month).isdigit():
+        return jsonify({"message": "invalid month"}), 401
+    month = int(month)
+    year = int(year)
+    if month > 12 or month < 1:
+        return jsonify({"message": "month out of range (1 - 12)"}), 401
+    if year < 1000 or year > 9999:
+        return jsonify({"message": "year out of range (1000 - 9999)"}), 401
+    connection = mysql.connector.connect(
+        host = "db",
+        port = "3306",
+        database = "finance",
+        user = "visitor",
+        password = "12345")
+    stmt = connection.cursor(dictionary=True)
+    #   This SQL statement adds all the values under the 'transaction_type'
+    # column with the value being 'Income' and subtracts the result from
+    # the sum of each value under the same column but with the value being
+    # 'Payment'. The subtracted result is then divided by a sum of all
+    # values under the same column as the previous sums with a value being
+    # 'Income'. The total is the savings rate known as 'Rate' and the function
+    # 'monthname()' extracts the month's name from a concatenated string, both
+    # results are returned from the database server. These resultant values are
+    # relative to a specific user 'user_id' within a certain month 'month'
+    # and year 'year'.
+    query = """
+        select ((sum(case when T.transaction_type = 'Income' then T.amount
+        else 0 end) - sum(case when T.transaction_type = 'Payment' then
+        T.amount else 0 end)) / sum(case when T.transaction_type = 'Income'
+        then T.amount else 0 end)) as Rate, monthname(concat('2026-',%s, '-1'))
+        as mon from transactions as T left join accounts as A on A.id =
+        T.account_id where A.user_id = %s and month(T.created_date) = %s
+        and year(T.created_date) = %s;
+        """
+    month = month - 4
+    #   This for loop requests information about a user's savings rate on a
+    # certain month and year. This loop only calculates 9 different rates,
+    # 4 of them before the rate relative to the user specified month 'month',
+    # and four after it. The savings rate with its associated month and year
+    # are assigned into a dictionary type list called 'saving_rates'.
+    for inc in range(1, 9 + 1):
+        if month > 12:
+            month = month - 12
+            year = year + 1
+        elif month < 1:
+            month = month + 12
+            year = year - 1
+        stmt.execute(query, (month, user_id, month, year))
+        saving_rate = stmt.fetchone()
+        saving_rates["perc" + str(inc)] = saving_rate["Rate"]
+        saving_rates["mon" + str(inc)] = saving_rate["mon"]
+        saving_rates["year" + str(inc)] = year
+        month = month + 1
+    stmt.close()
+    connection.close()
+    return jsonify(saving_rates), 200
 if __name__ == "__main__":
     app.run(debug=True, 
             host="0.0.0.0",

@@ -4,6 +4,9 @@ function Overview() {
 
     const [accounts, setAccounts] = useState([]);
     const [savings, setSavings] = useState([]);
+    const [month, setMonth] = useState("");
+    const [year, setYear] = useState("");
+    const [saving_rates, setRate] = useState({});
 
     useEffect(() => {
         fetch("api/accounts", {
@@ -41,7 +44,7 @@ useEffect(() => {
 	.catch(error => {
 		console.error("Error fetching savings:", error);
 	});
-}, []);    
+}, []);
     const totalBalance = accounts.reduce(
         (total, account) => total + Number(account.balance),
         0
@@ -56,13 +59,36 @@ useEffect(() => {
     );	
     const savingsRate = savings.reduce((total, saving) => total +
         (totalSavings / Number(saving.earnings)) * 100, 0);
+    const handleManual = async(e) => {
+    	e.preventDefault();
+    	try{
+    		const res = await fetch('/api/bargraph', {
+    			method: "POST",
+    			headers: {
+    				"Content-Type":"application/json"
+    			},
+    			credentials: "include",
+    			body: JSON.stringify({
+    				month,
+    				year
+    			})
+    		});
+    	    const data = await res.json();
+    		if(!res.ok){
+    			alert(data.message);
+    		}
+    	    setRate(data);
+    	} catch (error){
+    		console.error("request error:", error);
+    		alert("Could not connect to server");
+    	}
+    };
     return (
         <>
             <div className="heading">
                 <h1>Financial Overview</h1>
                 <p>September 2026 · Financial snapshot</p>
             </div>
-
 
             {/* Stat Cards */}
 
@@ -147,7 +173,6 @@ useEffect(() => {
 
 
                 {/* Chart */}
-
                 <div className="card panel">
 
                     <div className="panel-header">
@@ -160,11 +185,20 @@ useEffect(() => {
                                 Monthly comparison
                             </div>
                         </div>
+                        <div className = "topTextBar">
+                          Year:	
+                          <input type = "text" id = "year" placeholder = "(YYYY)" value = {year} required onChange = {(e) => setYear(e.target.value)}></input>
+                          <br/>
+                          Month:
+                          <input type = "text" id = "month" placeholder = "(MM)" value = {month} required onChange = {(e) => setMonth(e.target.value)}></input>
+                        </div>
+                        <button type = "submit" id = "manual" onClick = {handleManual}>Submit</button>
+                        <button>⬅️</button>
+                        <button>➡️</button>
                     </div>
-
-
+                    f{saving_rates.perc3}fe
                     <div className="chart">
-
+                    {}
                         <div className="chart-grid">
                             <div className="chart-line"></div>
                             <div className="chart-line"></div>
@@ -175,30 +209,30 @@ useEffect(() => {
 
                         <div className="bars">
 
-                            <div className="bar" style={{ height: '48%' }}></div>
-                            <div className="bar" style={{ height: '56%' }}></div>
-                            <div className="bar" style={{ height: '43%' }}></div>
-                            <div className="bar" style={{ height: '67%' }}></div>
-                            <div className="bar" style={{ height: '74%' }}></div>
-                            <div className="bar" style={{ height: '61%' }}></div>
-                            <div className="bar" style={{ height: '82%' }}></div>
-                            <div className="bar" style={{ height: '72%' }}></div>
-                            <div className="bar" style={{ height: '90%' }}></div>
+                            <div className="bar" style={{ height: saving_rates.perc1 * 100 + "%" }}></div>
+                            <div className="bar" style={{ height: saving_rates.perc2 * 100 + "%" }}></div>
+                            <div className="bar" style={{ height: saving_rates.perc3 * 100 + "%" }}></div>
+                            <div className="bar" style={{ height: saving_rates.perc4 * 100 + "%" }}></div>
+                            <div className="bar" style={{ height: saving_rates.perc5 * 100 + "%" }}></div>
+                            <div className="bar" style={{ height: saving_rates.perc6 * 100 + "%" }}></div>
+                            <div className="bar" style={{ height: saving_rates.perc7 * 100 + "%" }}></div>
+                            <div className="bar" style={{ height: saving_rates.perc8 * 100 + "%" }}></div>
+                            <div className="bar" style={{ height: saving_rates.perc9 * 100 + "%" }}></div>
 
                         </div>
 
                     </div>
 
                     <div className="chart-labels">
-                        <span>Jan</span>
-                        <span>Feb</span>
-                        <span>Mar</span>
-                        <span>Apr</span>
-                        <span>May</span>
-                        <span>Jun</span>
-                        <span>Jul</span>
-                        <span>Aug</span>
-                        <span>Sep</span>
+                        <span>{saving_rates.mon1}<br/>{saving_rates.year1}</span>
+                        <span>{saving_rates.mon2}<br/>{saving_rates.year2}</span>
+                        <span>{saving_rates.mon3}<br/>{saving_rates.year3}</span>
+                        <span>{saving_rates.mon4}<br/>{saving_rates.year4}</span>
+                        <span>{saving_rates.mon5}<br/>{saving_rates.year5}</span>
+                        <span>{saving_rates.mon6}<br/>{saving_rates.year6}</span>
+                        <span>{saving_rates.mon7}<br/>{saving_rates.year7}</span>
+                        <span>{saving_rates.mon8}<br/>{saving_rates.year8}</span>
+                        <span>{saving_rates.mon9}<br/>{saving_rates.year9}</span>
                     </div>
 
                 </div>

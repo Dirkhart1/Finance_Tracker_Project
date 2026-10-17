@@ -574,4 +574,10 @@ input {
   .stats {
     grid-template-columns: 1fr;
   }
+  .topTextBar
+     {
+     position: relative;
+     left: 50px;
+     top: 20px;
+     }
 }
