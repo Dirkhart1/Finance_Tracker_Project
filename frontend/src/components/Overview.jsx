@@ -83,6 +83,82 @@ useEffect(() => {
     		alert("Could not connect to server");
     	}
     };
+    /*   These synchronized set of commands allow the user to click on a button
+       with a picture of a left arrow on it, in order to shift the bar graph by
+       one month to the left.
+    */
+    const handleLeftArrow = async(e) => {
+    	e.preventDefault();
+    	if(typeof saving_rates.perc5 === "undefined"){
+    		alert("Enter the month and year, then click 'Submit'.");
+    	}
+    	let prevYear = 0;
+    	let decYear = 0;
+    	if(Number(month) < 2){
+    		prevYear = prevYear + 12;
+    		decYear--;
+    	}
+    	const newMonth = Number(month) - 1 + prevYear;
+    	setMonth(newMonth.toString());
+    	const newYear = Number(year) + decYear;
+    	setYear(newYear.toString());
+    	try{
+    		const res = await fetch('/api/bargraph', {
+    			method: "POST",
+    			headers: {
+    				"Content-Type":"application/json"
+    			},
+    			credentials: "include",
+    			body: JSON.stringify({
+    				newMonth,
+    				newYear
+    			})
+    		});
+    		const data = await res.json();
+    		setRate(data);
+    	} catch(error){
+    		console.error("request error:", error);
+    		alert("Could not connect to server");
+    	}
+    };
+    /*   These synchronized set of commands allow the user to click on a button
+       with a picture of a right arrow on it, in order to shift the bar graph by
+       one month to the right.
+    */
+    const handleRightArrow = async(e) =>{
+    	e.preventDefault();
+    	if(typeof saving_rates.perc5 === "undefined"){
+    		alert("Enter the month and year, then click 'Submit'.");
+    	}
+    	let nextYear = 0;
+    	let incYear = 0;
+    	if(Number(month) > 11){
+    		nextYear = nextYear + 12;
+    		incYear++;
+    	}
+    	const newMonth = Number(month) + 1 - nextYear;
+    	setMonth(newMonth.toString());
+    	const newYear = Number(year) + incYear;
+    	setYear(newYear.toString());
+    	try{
+    		const res = await fetch('/api/bargraph', {
+    			method: "POST",
+    			headers: {
+    				"Content-Type":"application/json"
+    			},
+    			credentials: "include",
+    			body: JSON.stringify({
+    				newMonth,
+    				newYear
+    			})
+    		});
+    		const data = await res.json();
+    		setRate(data);
+    	} catch(error){
+    		console.error("request error:", error);
+    		alert("Could not connect to server");
+    	}
+    }
     return (
         <>
             <div className="heading">
@@ -178,11 +254,11 @@ useEffect(() => {
                     <div className="panel-header">
                         <div>
                             <h2 className="panel-title">
-                                Income vs Expenses
+                                Saving Rates (%)
                             </h2>
 
                             <div className="panel-subtitle">
-                                Monthly comparison
+                                By a Monthly basis
                             </div>
                         </div>
                         <div className = "topTextBar">
@@ -193,12 +269,10 @@ useEffect(() => {
                           <input type = "text" id = "month" placeholder = "(MM)" value = {month} required onChange = {(e) => setMonth(e.target.value)}></input>
                         </div>
                         <button type = "submit" id = "manual" onClick = {handleManual}>Submit</button>
-                        <button>⬅️</button>
-                        <button>➡️</button>
+                        <button type = "submit" onClick = {handleLeftArrow}>⬅️ </button>
+                        <button type = "submit" onClick = {handleRightArrow}>➡️ </button>
                     </div>
-                    f{saving_rates.perc3}fe
                     <div className="chart">
-                    {}
                         <div className="chart-grid">
                             <div className="chart-line"></div>
                             <div className="chart-line"></div>
