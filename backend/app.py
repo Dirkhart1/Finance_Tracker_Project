@@ -224,8 +224,14 @@ def get_savings():
 def BarGraph():
     user_id = session["id"]
     data = request.get_json()
-    month = data.get("month")
-    year = data.get("year")
+    if data.get("newMonth") is not None:
+        month = data.get("newMonth")
+    else:
+        month = data.get("month")
+    if data.get("newYear") is not None:
+        year = data.get("newYear")
+    else:
+        year = data.get("year")
     saving_rates = {}
     if not str(year).isdigit():
         return jsonify({"message": "invalid year"}), 401
@@ -258,7 +264,7 @@ def BarGraph():
         select ((sum(case when T.transaction_type = 'Income' then T.amount
         else 0 end) - sum(case when T.transaction_type = 'Payment' then
         T.amount else 0 end)) / sum(case when T.transaction_type = 'Income'
-        then T.amount else 0 end)) as Rate, monthname(concat('2026-',%s, '-1'))
+        then T.amount else 1 end)) as Rate, monthname(concat('2026-',%s, '-1'))
         as mon from transactions as T left join accounts as A on A.id =
         T.account_id where A.user_id = %s and month(T.created_date) = %s
         and year(T.created_date) = %s;
