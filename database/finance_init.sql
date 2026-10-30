@@ -48,7 +48,7 @@ CREATE TABLE transactions
     payee VARCHAR(150),
     transaction_date DATE NOT NULL,
     check_number VARCHAR(50),
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    created_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (account_id) REFERENCES accounts(id) ON DELETE CASCADE
 );
 INSERT INTO transactions VALUES ( 1, 1,'Income', 66.00, 'Salary', 'Employer', '2026-09-16', NULL, NULL);

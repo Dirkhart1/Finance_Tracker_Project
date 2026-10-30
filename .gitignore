@@ -50,3 +50,5 @@ Thumbs.db
 
 #Block Pages for now
 frontend/src/pages
+
+backend/__pycache__
