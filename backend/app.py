@@ -2,7 +2,7 @@ from flask import Flask, request, jsonify, session
 from flask_cors import CORS
 import mysql.connector
 import secrets
-
+import re
 
 
 app = Flask(__name__)
@@ -22,6 +22,24 @@ app.config.update(
     SESSION_COOKIE_SAMESITE="Lax",
     SESSION_COOKIE_SECURE=False  # True when using HTTPS
 )
+
+def validate_password(password):
+    if len(password) < 8 or len(password) > 16:
+        return False
+
+    if not re.search(r"[A-Z]", password):
+        return False
+
+    if not re.search(r"[a-z]", password):
+        return False
+
+    if not re.search(r"[0-9]", password):
+        return False
+
+    if not re.search(r"[!@#$%^&*(),.?\":{}|<>]", password):
+        return False
+
+    return True
 
 @app.route("/login", methods=["POST"])
 
@@ -96,6 +114,11 @@ def register():
 
     user = data.get("user")
     password = data.get("password")
+
+    if not validate_password(password):
+        return jsonify({
+            "message": "Password must be 8-16 characters long and include at least one uppercase letter, one lowercase letter, one digit, and one special character."
+        }), 400
 
     connection = mysql.connector.connect(
         host = "db",

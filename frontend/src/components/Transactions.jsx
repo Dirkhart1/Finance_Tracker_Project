@@ -2,6 +2,8 @@ import "./style/transaction.css";
 import { useEffect, useState } from "react";
 import Papa from "papaparse";
 
+
+
 function Transactions() {
 
     const [transactions, setTransactions] = useState([]);
@@ -16,6 +18,26 @@ function Transactions() {
         amount: "",
         date: ""
     });
+
+
+    // Pagination
+    const [currentPage, setCurrentPage] = useState(1);
+
+    const transactionsPerPage = 20;
+
+    // Calculate which transactions to display
+    const indexOfLastTransaction = currentPage * transactionsPerPage;
+    const indexOfFirstTransaction = indexOfLastTransaction - transactionsPerPage;
+
+    const currentTransactions = transactions.slice(
+        indexOfFirstTransaction,
+        indexOfLastTransaction
+    );
+
+    // Calculate total number of pages
+    const totalPages = Math.ceil(transactions.length / transactionsPerPage);
+
+
     const loadAccounts = async () => {
 
         try {
@@ -349,7 +371,7 @@ function Transactions() {
                         : "Add Transaction"
                     }
                 </button>
-                <button className="csv-button">
+                <button className="add-button">
                     <label >Import CSV
                         <input
                             type="file"
@@ -465,7 +487,6 @@ function Transactions() {
 
                     </div>
 
-
                     <button
                         className="save-button"
                         type="submit"
@@ -476,31 +497,20 @@ function Transactions() {
                 </form>
             )}
 
+
             <table className="transaction-table">
 
                 <thead>
                     <tr>
-                        <th className="type-slot">
-                            Type
-                        </th>
-
-                        <th className="desc-slot">
-                            Description / Payee
-                        </th>
-
-                        <th className="amount-slot">
-                            Amount
-                        </th>
-
-                        <th className="date-slot">
-                            Date
-                        </th>
+                        <th className="type-slot">Type</th>
+                        <th className="desc-slot">Description / Payee</th>
+                        <th className="amount-slot">Amount</th>
+                        <th className="date-slot">Date</th>
                     </tr>
                 </thead>
 
                 <tbody>
-
-                    {transactions.map((transaction) => (
+                    {currentTransactions.map((transaction) => (
 
                         <tr key={transaction.id}>
 
@@ -525,14 +535,30 @@ function Transactions() {
                                 ${Number(transaction.amount).toFixed(2)}
                             </td>
 
-
                             <td className="date-slot">
                                 {formatDate(transaction.transaction_date)}
                             </td>
+
                         </tr>
                     ))}
                 </tbody>
+
             </table>
+            <div className="pagination">
+
+                {Array.from({ length: totalPages }, (_, index) => (
+
+                    <button
+                        key={index + 1}
+                        className={currentPage === index + 1 ? "active" : ""}
+                        onClick={() => setCurrentPage(index + 1)}
+                    >
+                        {index + 1}
+                    </button>
+
+                ))}
+
+            </div>
         </>
     );
 }
