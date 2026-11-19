@@ -7,6 +7,27 @@ function Overview() {
     const [month, setMonth] = useState("");
     const [year, setYear] = useState("");
     const [saving_rates, setRate] = useState({});
+    const [transactions, setTransactions] = useState([]);
+
+    useEffect(() => {
+        fetch("http://localhost:5000/api/transactions", {
+            credentials: "include"
+        })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error(`HTTP error: ${response.status}`);
+                }
+
+                return response.json();
+            })
+            .then(data => {
+                console.log("Transactions:", data);
+                setTransactions(data);
+            })
+            .catch(error => {
+                console.error("Error fetching transactions:", error);
+            });
+    }, []);
 
     useEffect(() => {
         fetch("api/accounts", {
@@ -57,6 +78,76 @@ function Overview() {
         (total, saving) => total + Number(saving.expenses),
         0
     );
+
+
+    const categoryColors = {
+        Housing: "#28AD88",
+        Groceries: "#79CBA9",
+        Transportation: "#668FC4",
+        Utilities: "#E97878",
+        Healthcare: "#EFC66D",
+        Entertainment: "#A5B8AE",
+        Shopping: "#9277B8",
+        Other: "#899A91"
+    };
+
+    // Filter and group expenses by category
+    const spendingTotals = transactions
+        .filter(transaction => {
+            if (transaction.transaction_type !== "Expense") {
+                return false;
+            }
+
+            // If a month and year are entered, filter by that period
+            if (month && year) {
+                const transactionMonth = String(
+                    transaction.transaction_date
+                ).slice(0, 7);
+
+                return transactionMonth ===
+                    `${year}-${String(month).padStart(2, "0")}`;
+            }
+
+            return true;
+        })
+        .reduce((totals, transaction) => {
+            const category = transaction.category || "Other";
+
+            totals[category] =
+                (totals[category] || 0) +
+                Number(transaction.amount);
+
+            return totals;
+        }, {});
+
+    // Convert category totals into chart data
+    const totalSpending = Object.values(spendingTotals)
+        .reduce((total, amount) => total + amount, 0);
+
+    const spendingBreakdown = Object.entries(spendingTotals)
+        .map(([category, amount]) => ({
+            category,
+            amount,
+            percentage: totalSpending > 0
+                ? (amount / totalSpending) * 100
+                : 0,
+            color: categoryColors[category] || "#899A91"
+        }))
+        .sort((a, b) => b.amount - a.amount);
+
+    // Generate the donut chart's gradient
+    let currentAngle = 0;
+
+    const donutGradient = spendingBreakdown.length > 0
+        ? `conic-gradient(${spendingBreakdown.map(item => {
+            const start = currentAngle;
+            currentAngle += item.percentage;
+
+            return `${item.color} ${start}% ${currentAngle}%`;
+        }).join(", ")})`
+        : "#DDE5E0";
+
+
     const savingsRate = savings.reduce((total, saving) => total +
         (totalSavings / Number(saving.earnings)) * 100, 0);
     const handleManual = async (e) => {
@@ -337,71 +428,82 @@ function Overview() {
                             </h2>
 
                             <div className="panel-subtitle">
-                                September 2026
+                                {month && year
+                                    ? new Date(
+                                        Number(year),
+                                        Number(month) - 1
+                                    ).toLocaleString("en-US", {
+                                        month: "long",
+                                        year: "numeric"
+                                    })
+                                    : "All Transactions"
+                                }
                             </div>
                         </div>
                     </div>
 
-
                     <div className="breakdown">
 
-                        <div className="donut"></div>
+                        {/* Dynamic Donut Chart */}
+
+                        <div
+                            className="donut"
+                            style={{
+                                background: donutGradient
+                            }}
+                        ></div>
+
+                        {/* Dynamic Category Legend */}
 
                         <div className="breakdown-list">
 
-                            <div className="breakdown-item">
-                                <div className="breakdown-name">
-                                    <span className="dot"></span>
-                                    Housing
-                                </div>
-                                <span className="breakdown-value">$2,400</span>
-                            </div>
+                            {spendingBreakdown.length > 0 ? (
 
-                            <div className="breakdown-item">
-                                <div className="breakdown-name">
-                                    <span className="dot"></span>
-                                    Food
-                                </div>
-                                <span className="breakdown-value">$1,100</span>
-                            </div>
+                                spendingBreakdown.map((item) => (
 
-                            <div className="breakdown-item">
-                                <div className="breakdown-name">
-                                    <span className="dot"></span>
-                                    Transport
-                                </div>
-                                <span className="breakdown-value">$680</span>
-                            </div>
+                                    <div
+                                        className="breakdown-item"
+                                        key={item.category}
+                                    >
 
-                            <div className="breakdown-item">
-                                <div className="breakdown-name">
-                                    <span className="dot"></span>
-                                    Healthcare
-                                </div>
-                                <span className="breakdown-value">$420</span>
-                            </div>
+                                        <div className="breakdown-name">
 
-                            <div className="breakdown-item">
-                                <div className="breakdown-name">
-                                    <span className="dot"></span>
-                                    Entertainment
-                                </div>
-                                <span className="breakdown-value">$310</span>
-                            </div>
+                                            <span
+                                                className="dot"
+                                                style={{
+                                                    backgroundColor: item.color
+                                                }}
+                                            ></span>
 
-                            <div className="breakdown-item">
-                                <div className="breakdown-name">
-                                    <span className="dot"></span>
-                                    Other
+                                            {item.category}
+
+                                        </div>
+
+                                        <span className="breakdown-value">
+                                            {item.amount.toLocaleString("en-US", {
+                                                style: "currency",
+                                                currency: "USD"
+                                            })}
+                                        </span>
+
+                                    </div>
+
+                                ))
+
+                            ) : (
+
+                                <div className="breakdown-item">
+                                    No expenses recorded.
                                 </div>
-                                <span className="breakdown-value">$990</span>
-                            </div>
+
+                            )}
 
                         </div>
 
                     </div>
 
                 </div>
+
 
             </section>
 

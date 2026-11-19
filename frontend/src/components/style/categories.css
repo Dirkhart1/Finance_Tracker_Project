@@ -1,0 +1,304 @@
+
+.categories-page {
+    width: 100%;
+    padding-bottom: 30px;
+}
+
+.categories-toolbar {
+    display: flex;
+    align-items: end;
+    gap: 12px;
+    margin: 20px 0;
+    flex-wrap: wrap;
+}
+
+.categories-toolbar div {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.categories-toolbar label {
+    font-size: 13px;
+    color: #687c73;
+}
+
+.categories-toolbar input {
+    padding: 10px;
+    border: 1px solid #cbd9d1;
+    border-radius: 8px;
+    background: #fff;
+}
+
+.category-reset-button {
+    padding: 10px 15px;
+    border: 1px solid #b9d4c5;
+    border-radius: 8px;
+    background: #f3f8f5;
+    color: #355c4c;
+    cursor: pointer;
+}
+
+.category-reset-button:hover {
+    background: #e1efe7;
+}
+
+/* Financial Summary */
+
+.category-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+    margin-bottom: 25px;
+}
+
+.category-stat-card {
+    padding: 22px;
+    border-radius: 12px;
+}
+
+.category-stat-label {
+    color: #71847a;
+    font-size: 14px;
+    margin-bottom: 12px;
+}
+
+.category-stat-value {
+    font-size: 25px;
+    font-weight: 600;
+}
+
+/* Income and Expense Colors */
+
+.income {
+    color: #239b77;
+}
+
+.expense {
+    color: #df6c6c;
+}
+
+/* Main Category Panel */
+
+.categories-panel {
+    padding: 24px;
+    border-radius: 12px;
+}
+
+.categories-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    gap: 12px;
+}
+
+.categories-header h2 {
+    font-size: 19px;
+    margin: 0 0 6px;
+    color: #344b40;
+}
+
+.categories-header p {
+    font-size: 13px;
+    color: #819188;
+    margin: 0;
+}
+
+.category-count {
+    background: #e8f3ed;
+    color: #3c765e;
+    padding: 7px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+/* Category List */
+
+.category-list {
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+}
+
+.category-item {
+    padding: 17px;
+    border: 1px solid #e0eae4;
+    border-radius: 10px;
+    background: #fbfdfb;
+    transition: background 0.2s, border 0.2s;
+    cursor: grab;
+}
+
+.category-item:hover {
+    border-color: #a9cdb8;
+    background: #f6faf7;
+}
+
+.category-item.dragging {
+    opacity: 0.4;
+    border: 2px dashed #69a78a;
+}
+
+.category-top-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 17px;
+}
+
+.category-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.category-title h3 {
+    margin: 0;
+    font-size: 15px;
+    color: #354c41;
+    font-weight: 600;
+}
+
+.drag-handle {
+    color: #91a59a;
+    font-size: 22px;
+    cursor: grab;
+}
+
+.category-number {
+    color: #9aaba2;
+    font-size: 12px;
+}
+
+.category-controls {
+    display: flex;
+    gap: 6px;
+}
+
+.category-controls button {
+    width: 30px;
+    height: 30px;
+    border: 1px solid #d5e3da;
+    border-radius: 6px;
+    background: white;
+    color: #527864;
+    cursor: pointer;
+    font-size: 16px;
+}
+
+.category-controls button:hover:not(:disabled) {
+    background: #e5f2e9;
+}
+
+.category-controls button:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+}
+
+/* Financial Information */
+
+.category-financials {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.category-financials div {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.category-detail-label {
+    font-size: 12px;
+    color: #87978e;
+}
+
+.category-financials .income,
+.category-financials .expense {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+/* Progress Bar */
+
+.category-progress-section {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.category-progress-info {
+    display: flex;
+    justify-content: space-between;
+    color: #819188;
+    font-size: 12px;
+}
+
+.category-progress-bar {
+    width: 100%;
+    height: 7px;
+    background: #e8eee9;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.category-progress-fill {
+    height: 100%;
+    background: #36ad85;
+    border-radius: 20px;
+    transition: width 0.3s ease;
+}
+
+.category-empty {
+    text-align: center;
+    padding: 30px;
+    color: #87978e;
+}
+
+/* Responsive Layout */
+
+@media (max-width: 750px) {
+
+    .category-stats {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .category-stat-card {
+        padding: 17px;
+    }
+
+    .category-stat-value {
+        font-size: 22px;
+    }
+
+    .categories-panel {
+        padding: 16px;
+    }
+
+}
+
+@media (max-width: 450px) {
+
+    .category-financials {
+        gap: 6px;
+    }
+
+    .category-financials .income,
+    .category-financials .expense {
+        font-size: 12px;
+    }
+
+    .category-title {
+        gap: 6px;
+    }
+
+    .category-title h3 {
+        font-size: 14px;
+    }
+
+}

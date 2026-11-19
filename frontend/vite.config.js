@@ -33,5 +33,6 @@ export default defineConfig({
       },
     },
     host: true, // Allow access from network
+    allowedHosts: ["finance.osscsuf.org"],
   }
 })

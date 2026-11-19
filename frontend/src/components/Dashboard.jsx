@@ -6,7 +6,7 @@ import './style/dashboard.css'
 import Overview from './Overview'
 import Transactions from './Transactions'
 import Budget from './Budget'
-import Accounts from './Accounts'
+import Categories from './Categories'
 import Help from './Help'
 
 
@@ -31,8 +31,8 @@ function Dashboard() {
       icon: '◎',
     },
     {
-      id: 'accounts',
-      label: 'Accounts',
+      id: 'categories',
+      label: 'Categories',
       icon: '◇',
     },
     {
@@ -132,7 +132,7 @@ function Dashboard() {
           {activeTab === 'overview' && <Overview />}
           {activeTab === 'transactions' && <Transactions />}
           {activeTab === 'budget' && <Budget />}
-          {activeTab === 'accounts' && <Accounts />}
+          {activeTab === 'categories' && <Categories />}
           {activeTab === 'help' && <Help />}
 
         </div>

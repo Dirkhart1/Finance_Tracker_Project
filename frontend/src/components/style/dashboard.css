@@ -1,28 +1,48 @@
+
+/* =========================================
+   FINTRACK - LIGHT FINANCE DASHBOARD THEME
+========================================= */
+
 :root {
-  --bg: #404040;
-  --sidebar: #6e6e6e;
-  --topbar: #5e5a5a;
-  --surface: #6c6765;
-  --surface-hover: #3e4558;
-  --border: #a8a9aa;
+  /* Main colors */
+  --bg: #EDF3EF;
+  --sidebar: #FFFFFF;
+  --topbar: #F9FCFA;
+  --surface: #FFFFFF;
+  --surface-alt: #F8FBF9;
+  --surface-hover: #E5F2EA;
 
-  --text: #e5e7eb;
-  --text-muted: #efeff6;
-  --text-dim: #dadde7;
+  /* Borders and shadows */
+  --border: #D6E3DB;
+  --border-light: #E5EDE8;
 
-  --accent: #e5e7eb;
+  /* Text */
+  --text: #263B35;
+  --text-muted: #687D73;
+  --text-dim: #82958B;
 
+  /* Accent colors */
+  --accent: #27AE83;
+  --accent-hover: #219B74;
+  --accent-light: #DDF5EA;
+
+  /* Status colors */
+  --income: #27AE83;
+  --expense: #E87979;
+  --warning: #E9B85C;
+  --blue: #6B91C5;
+
+  /* Layout */
   --sidebar-width: 216px;
   --topbar-height: 72px;
 
-  --radius: 10px;
+  /* Radius */
+  --radius: 12px;
 }
 
-::-webkit-scrollbar {
-  width: 0px;
-  background: transparent;
-  /* make scrollbar transparent */
-}
+/* =========================================
+   GLOBAL
+========================================= */
 
 * {
   box-sizing: border-box;
@@ -32,8 +52,10 @@ html,
 body {
   margin: 0;
   min-height: 100vh;
+
   background: var(--bg);
   color: var(--text);
+
   font-family:
     Inter,
     ui-sans-serif,
@@ -42,28 +64,30 @@ body {
     BlinkMacSystemFont,
     "Segoe UI",
     sans-serif;
-
 }
 
-
+::-webkit-scrollbar {
+  width: 0;
+  background: transparent;
+}
 
 button,
 input {
   font: inherit;
 }
 
-
-/* app layout */
+/* =========================================
+   APP LAYOUT
+========================================= */
 
 .app {
-  /* see between using % and vh */
   width: 100%;
   min-height: 100vh;
-
 }
 
-
-/* Sidebar */
+/* =========================================
+   SIDEBAR
+========================================= */
 
 .sidebar {
   position: fixed;
@@ -75,11 +99,19 @@ input {
   flex-direction: column;
 
   background: var(--sidebar);
+
   border-right: 1px solid var(--border);
 
   padding: 24px 12px;
   min-height: 100vh;
+
+  box-shadow:
+    3px 0 15px rgba(38, 59, 53, 0.04);
+
+  z-index: 20;
 }
+
+/* Brand */
 
 .brand {
   display: flex;
@@ -90,6 +122,8 @@ input {
 
   font-size: 15px;
   font-weight: 650;
+
+  color: var(--text);
 }
 
 .brand-icon {
@@ -101,12 +135,14 @@ input {
 
   border-radius: 8px;
 
-  background: var(--accent);
-  color: var(--bg);
+  background: var(--accent-light);
+  color: var(--accent);
 
   font-size: 13px;
   font-weight: 700;
 }
+
+/* Navigation label */
 
 .nav-label {
   padding: 0 10px 8px;
@@ -115,14 +151,17 @@ input {
 
   font-size: 10px;
   font-weight: 600;
+
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
 
+/* Navigation */
+
 .nav {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 4px;
 }
 
 .nav-item {
@@ -130,65 +169,82 @@ input {
   align-items: center;
   gap: 11px;
 
-  height: 40px;
+  height: 42px;
   padding: 0 11px;
 
   color: var(--text-muted);
-  background-color: var(--topbar);
+  background: transparent;
 
   border-radius: 8px;
 
   text-decoration: none;
   font-size: 13px;
 
-  transition:
-    background 120ms ease,
-    color 120ms ease;
+  transition: all 150ms ease;
 }
 
 .nav-item:hover {
-  background: var(--surface-hover);
+  background: #F0F7F3;
   color: var(--text);
 }
 
 .nav-item.active {
-  background: var(--surface-hover);
-  color: var(--text);
+  background: var(--accent-light);
+  color: var(--accent-hover);
+
+  font-weight: 600;
 }
 
 .nav-icon {
   width: 15px;
+
   text-align: center;
   color: var(--text-dim);
 }
 
 .nav-item.active .nav-icon {
-  color: var(--text);
+  color: var(--accent);
 }
+
+/* Logout */
 
 .logout-div {
   display: flex;
   flex-direction: column;
 
+  margin-top: auto;
 }
 
 .logout-button {
   height: 40px;
   padding: 0 11px;
+
   width: 100%;
+
   font-size: 13px;
-  margin-top: 100%;
 
+  color: #D66B6B;
+  background: #FFF3F2;
 
-  color: var(--text-muted);
-  background-color: var(--topbar);
+  border: 1px solid #F5DEDC;
   border-radius: 8px;
+
+  cursor: pointer;
+
+  transition: background 150ms ease;
 }
 
-/* Topbar */
+.logout-button:hover {
+  background: #FCE5E3;
+}
+
+/* =========================================
+   TOPBAR
+========================================= */
 
 .topbar {
   position: fixed;
+
   top: 0;
   right: 0;
   left: var(--sidebar-width);
@@ -202,7 +258,11 @@ input {
   padding: 0 32px;
 
   background: var(--topbar);
+
   border-bottom: 1px solid var(--border);
+
+  box-shadow:
+    0 3px 12px rgba(38, 59, 53, 0.045);
 
   z-index: 10;
 }
@@ -210,7 +270,8 @@ input {
 .page-title {
   font-size: 16px;
   font-weight: 600;
-  color: var(--text-dim);
+
+  color: var(--text);
 }
 
 .topbar-actions {
@@ -218,6 +279,8 @@ input {
   align-items: center;
   gap: 12px;
 }
+
+/* Icon button */
 
 .icon-button {
   width: 34px;
@@ -228,17 +291,22 @@ input {
 
   color: var(--text-muted);
 
-  background: transparent;
+  background: #EDF3EF;
+
   border: 1px solid var(--border);
   border-radius: 8px;
 
   cursor: pointer;
+
+  transition: all 150ms ease;
 }
 
 .icon-button:hover {
-  color: var(--text);
-  background: var(--surface);
+  color: var(--accent);
+  background: #E1F1E8;
 }
+
+/* Avatar */
 
 .avatar {
   width: 32px;
@@ -249,20 +317,24 @@ input {
 
   border-radius: 50%;
 
-  background: var(--surface);
-  border: 1px solid var(--border);
+  background: var(--accent-light);
+  border: 1px solid #C6EADB;
 
-  color: var(--text-muted);
+  color: var(--accent-hover);
   font-size: 12px;
 }
 
-
-/* Main Content */
+/* =========================================
+   MAIN CONTENT
+========================================= */
 
 .main {
   margin-left: var(--sidebar-width);
+
   padding-top: var(--topbar-height);
+
   width: calc(100% - var(--sidebar-width));
+
   min-height: 100vh;
 }
 
@@ -271,8 +343,9 @@ input {
   padding: 32px;
 
   overflow: auto;
-
 }
+
+/* Page heading */
 
 .heading {
   margin-bottom: 26px;
@@ -284,6 +357,8 @@ input {
   font-size: 24px;
   line-height: 1.2;
   font-weight: 650;
+
+  color: var(--text);
 }
 
 .heading p {
@@ -293,21 +368,44 @@ input {
   font-size: 13px;
 }
 
-
-/* Stat Cards */
-
-.stats {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 16px;
-
-  margin-bottom: 24px;
-}
+/* =========================================
+   CARDS
+========================================= */
 
 .card {
   background: var(--surface);
+
   border: 1px solid var(--border);
   border-radius: var(--radius);
+
+  box-shadow:
+    0 4px 12px rgba(38, 59, 53, 0.055),
+    0 1px 3px rgba(38, 59, 53, 0.035);
+
+  transition:
+    box-shadow 180ms ease,
+    border-color 180ms ease;
+}
+
+.card:hover {
+  border-color: #B8D5C5;
+
+  box-shadow:
+    0 8px 20px rgba(38, 59, 53, 0.09),
+    0 2px 5px rgba(38, 59, 53, 0.04);
+}
+
+/* =========================================
+   STAT CARDS
+========================================= */
+
+.stats {
+  display: grid;
+
+  grid-template-columns: repeat(4, 1fr);
+
+  gap: 16px;
+  margin-bottom: 24px;
 }
 
 .stat-card {
@@ -318,10 +416,11 @@ input {
 .stat-label {
   margin-bottom: 8px;
 
-  color: var(--text-muted);
+  color: var(--text-dim);
 
   font-size: 10px;
   font-weight: 600;
+
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
@@ -329,9 +428,12 @@ input {
 .stat-value {
   margin-bottom: 6px;
 
+  color: var(--text);
+
   font-size: 28px;
   line-height: 1;
   font-weight: 600;
+
   letter-spacing: -0.03em;
 }
 
@@ -340,18 +442,33 @@ input {
   font-size: 11px;
 }
 
-
-/* Dashboard grid */
+/* =========================================
+   DASHBOARD GRID
+========================================= */
 
 .dashboard-grid {
   display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(280px, 0.85fr);
+
+  grid-template-columns:
+    minmax(0, 2fr)
+    minmax(280px, 0.85fr);
+
   gap: 16px;
 }
+
+/* Panels */
 
 .panel {
   padding: 24px;
   min-height: 410px;
+
+  background: var(--surface-alt);
+
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+
+  box-shadow:
+    0 4px 14px rgba(38, 59, 53, 0.045);
 }
 
 .panel-header {
@@ -365,6 +482,8 @@ input {
 .panel-title {
   margin: 0;
 
+  color: var(--text);
+
   font-size: 14px;
   font-weight: 600;
 }
@@ -372,12 +491,14 @@ input {
 .panel-subtitle {
   margin-top: 6px;
 
-  color: var(--text-muted);
+  color: var(--text-dim);
   font-size: 11px;
 }
 
+/* =========================================
+   CHART
+========================================= */
 
-/* Simple Chart */
 .chart {
   height: 280px;
 
@@ -385,6 +506,7 @@ input {
 
   display: flex;
   align-items: flex-end;
+
   gap: 10px;
 
   padding: 0 4px 24px;
@@ -394,6 +516,7 @@ input {
 
 .chart-grid {
   position: absolute;
+
   inset: 0 0 24px;
 
   display: flex;
@@ -406,8 +529,10 @@ input {
 .chart-line {
   width: 100%;
   height: 1px;
-  background: var(--border);
-  opacity: 0.65;
+
+  background: #E5EEE9;
+
+  opacity: 1;
 }
 
 .bars {
@@ -416,6 +541,7 @@ input {
 
   display: flex;
   align-items: flex-end;
+
   gap: 10px;
 
   position: relative;
@@ -424,10 +550,10 @@ input {
 
 .bar {
   flex: 1;
-
   min-width: 8px;
 
   background: var(--accent);
+
   opacity: 0.75;
 
   border-radius: 4px 4px 0 0;
@@ -449,14 +575,17 @@ input {
   font-size: 10px;
 }
 
-
-/* Spending Breakdown */
+/* =========================================
+   SPENDING BREAKDOWN
+========================================= */
 
 .breakdown {
   display: flex;
   flex-direction: column;
   align-items: center;
 }
+
+/* Donut chart */
 
 .donut {
   width: 190px;
@@ -467,12 +596,14 @@ input {
   border-radius: 50%;
 
   background:
-    conic-gradient(#4c70b7 0 32%,
-      #33b858 32% 50%,
-      #534646 50% 63%,
-      #d86363 63% 75%,
-      #c1bc99 75% 83%,
-      #787878 83% 100%);
+    conic-gradient(
+      #27AE83 0 32%,
+      #79CBA9 32% 50%,
+      #6B91C5 50% 63%,
+      #E87979 63% 75%,
+      #E9C879 75% 83%,
+      #A7B8AE 83% 100%
+    );
 
   display: grid;
   place-items: center;
@@ -484,16 +615,19 @@ input {
   width: 120px;
   height: 120px;
 
-  background: var(--surface);
+  background: var(--surface-alt);
 
   border-radius: 50%;
 }
+
+/* Breakdown list */
 
 .breakdown-list {
   width: 100%;
 
   display: flex;
   flex-direction: column;
+
   gap: 11px;
 }
 
@@ -522,14 +656,42 @@ input {
 
 .breakdown-value {
   color: var(--text);
+
   font-variant-numeric: tabular-nums;
 }
 
+/* =========================================
+   SEARCH BAR
+========================================= */
 
-/* Responsive */
+.topTextBar {
+  background: #FFFFFF;
+  color: var(--text);
 
+  border: 1px solid var(--border);
+  border-radius: 8px;
+
+  padding: 7px;
+}
+
+.topTextBar input {
+  background: transparent;
+  color: var(--text);
+
+  border: none;
+  outline: none;
+}
+
+.topTextBar input::placeholder {
+  color: var(--text-dim);
+}
+
+/* =========================================
+   RESPONSIVE
+========================================= */
 
 @media (max-width: 1000px) {
+
   .stats {
     grid-template-columns: repeat(2, 1fr);
   }
@@ -537,9 +699,11 @@ input {
   .dashboard-grid {
     grid-template-columns: 1fr;
   }
+
 }
 
 @media (max-width: 700px) {
+
   :root {
     --sidebar-width: 64px;
   }
@@ -564,6 +728,11 @@ input {
     padding: 0;
   }
 
+  .logout-button {
+    padding: 0;
+    font-size: 0;
+  }
+
   .topbar {
     padding: 0 16px;
   }
@@ -576,28 +745,53 @@ input {
     grid-template-columns: 1fr;
   }
 
-  .topTextBar input {
-    background-color: #555555;
-    color: white;
-    border: 1px solid #888;
-    padding: 5px;
+  .dashboard-grid {
+    grid-template-columns: 1fr;
   }
 
-  .topTextBar input::placeholder {
-    color: var(--text-dim);
+  .panel {
+    padding: 18px;
   }
 
   .topTextBar {
-    background-color: #555555;
-    color: white;
-    border: 1px solid #888;
     padding: 5px;
-    
   }
+
   .chart-line {
     position: relative;
     left: -35px;
     text-align: right;
-}
+  }
+
 }
 
+@media (max-width: 400px) {
+
+  .heading h1 {
+    font-size: 21px;
+  }
+
+  .stat-card {
+    padding: 18px;
+  }
+
+  .stat-value {
+    font-size: 24px;
+  }
+
+}
+
+.donut {
+    width: 190px;
+    height: 190px;
+    border-radius: 50%;
+    position: relative;
+}
+
+.donut::before {
+    content: "";
+    position: absolute;
+    inset: 18%;
+    background: #f7faf8;
+    border-radius: 50%;
+}

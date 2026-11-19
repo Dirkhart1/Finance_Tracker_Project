@@ -16,14 +16,15 @@ function Transactions() {
         description: "",
         payee: "",
         amount: "",
-        date: ""
+        date: "",
+        category: "Other"
     });
 
 
     // Pagination
     const [currentPage, setCurrentPage] = useState(1);
 
-    const transactionsPerPage = 20;
+    const transactionsPerPage = 8;
 
     // Calculate which transactions to display
     const indexOfLastTransaction = currentPage * transactionsPerPage;
@@ -120,7 +121,8 @@ function Transactions() {
                         amount: parseFloat(formData.amount),
                         description: formData.description,
                         payee: formData.payee || null,
-                        transaction_date: formData.date
+                        transaction_date: formData.date,
+                        category: formData.category || "Other"
                     })
                 }
             );
@@ -239,6 +241,8 @@ function Transactions() {
 
                         payee:
                             row.DESCRIPTION.trim(),
+
+                        category: "Other",
 
                         transaction_date:
                             transactionDate,
@@ -469,7 +473,28 @@ function Transactions() {
                         />
 
                     </div>
+                    <div className="form-group">
+                        <label htmlFor="category">
+                            Category
+                        </label>
 
+                        <select
+                            id="category"
+                            name="category"
+                            value={formData.category}
+                            onChange={handleChange}
+                        >
+                            <option value="Housing">Housing</option>
+                            <option value="Groceries">Groceries</option>
+                            <option value="Transportation">Transportation</option>
+                            <option value="Utilities">Utilities</option>
+                            <option value="Entertainment">Entertainment</option>
+                            <option value="Healthcare">Healthcare</option>
+                            <option value="Shopping">Shopping</option>
+                            <option value="Other">Other</option>
+                        </select>
+
+                    </div>
 
                     <div className="form-group">
 
@@ -498,52 +523,54 @@ function Transactions() {
             )}
 
 
-            <table className="transaction-table">
+            <div className="table-scroll">
+                <table className="transaction-table">
 
-                <thead>
-                    <tr>
-                        <th className="type-slot">Type</th>
-                        <th className="desc-slot">Description / Payee</th>
-                        <th className="amount-slot">Amount</th>
-                        <th className="date-slot">Date</th>
-                    </tr>
-                </thead>
-
-                <tbody>
-                    {currentTransactions.map((transaction) => (
-
-                        <tr key={transaction.id}>
-
-                            <td className="type-slot">
-                                {transaction.transaction_type}
-                            </td>
-
-                            <td className="desc-slot">
-                                {transaction.description}
-                            </td>
-
-                            <td
-                                className={`amount-slot ${transaction.transaction_type === "Income"
-                                    ? "income"
-                                    : "expense"
-                                    }`}
-                            >
-                                {transaction.transaction_type === "Income"
-                                    ? "+"
-                                    : "-"
-                                }
-                                ${Number(transaction.amount).toFixed(2)}
-                            </td>
-
-                            <td className="date-slot">
-                                {formatDate(transaction.transaction_date)}
-                            </td>
-
+                    <thead>
+                        <tr>
+                            <th className="type-slot">Type</th>
+                            <th className="desc-slot">Description / Payee</th>
+                            <th className="amount-slot">Amount</th>
+                            <th className="date-slot">Date</th>
                         </tr>
-                    ))}
-                </tbody>
+                    </thead>
 
-            </table>
+                    <tbody>
+                        {currentTransactions.map((transaction) => (
+
+                            <tr key={transaction.id}>
+
+                                <td className="type-slot">
+                                    {transaction.transaction_type}
+                                </td>
+
+                                <td className="desc-slot">
+                                    {transaction.description}
+                                </td>
+
+                                <td
+                                    className={`amount-slot ${transaction.transaction_type === "Income"
+                                        ? "income"
+                                        : "expense"
+                                        }`}
+                                >
+                                    {transaction.transaction_type === "Income"
+                                        ? "+"
+                                        : "-"
+                                    }
+                                    ${Number(transaction.amount).toFixed(2)}
+                                </td>
+
+                                <td className="date-slot">
+                                    {formatDate(transaction.transaction_date)}
+                                </td>
+
+                            </tr>
+                        ))}
+                    </tbody>
+
+                </table>
+            </div>
             <div className="pagination">
 
                 {Array.from({ length: totalPages }, (_, index) => (

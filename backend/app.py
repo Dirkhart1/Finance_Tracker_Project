@@ -3,7 +3,7 @@ from flask_cors import CORS
 import mysql.connector
 import secrets
 import re
-
+from decimal import Decimal, InvalidOperation
 
 app = Flask(__name__)
 
@@ -354,7 +354,8 @@ def get_transactions():
                 t.payee,
                 t.transaction_date,
                 t.check_number,
-                t.created_date
+                t.created_date,
+                t.category
             FROM transactions t
             JOIN accounts a
                 ON t.account_id = a.id
@@ -377,7 +378,8 @@ def get_transactions():
                 t.payee,
                 t.transaction_date,
                 t.check_number,
-                t.created_date
+                t.created_date,
+                t.category
             FROM transactions t
             JOIN accounts a
                 ON t.account_id = a.id
@@ -411,7 +413,8 @@ def add_transaction():
     description = data.get("description")
     payee = data.get("payee")
     transaction_date = data.get("transaction_date")
-
+    category = data.get("category")
+    
     if not account_id:
         return jsonify({
             "message": "Account is required"
@@ -476,11 +479,10 @@ def add_transaction():
                 amount,
                 description,
                 payee,
-                transaction_date
+                transaction_date,
+                category
             )
-            VALUES
-            (
-                %s, %s, %s, %s, %s, %s )
+            VALUES (%s, %s, %s, %s, %s, %s, %s)
             """
 
         stmt.execute(
@@ -491,7 +493,8 @@ def add_transaction():
                 amount,
                 description,
                 payee,
-                transaction_date
+                transaction_date,
+                category
             )
         )
 
@@ -510,7 +513,7 @@ def add_transaction():
         return jsonify({
             "message": "Failed to add transaction"
         }), 500
-
+    
     finally:
 
         stmt.close()
@@ -729,6 +732,241 @@ def import_transactions():
 
     finally:
 
+        stmt.close()
+        connection.close()
+
+# =========================================
+# BUDGET ROUTES
+# =========================================
+
+@app.route("/api/budgets", methods=["GET"])
+def get_budgets():
+
+    if "id" not in session:
+        return jsonify({"message": "Not logged in"}), 401
+
+    user_id = session["id"]
+
+    month = request.args.get("month")
+    year = request.args.get("year")
+
+    try:
+        month = int(month)
+        year = int(year)
+
+        if month < 1 or month > 12:
+            raise ValueError()
+
+        if year < 1000 or year > 9999:
+            raise ValueError()
+
+    except (ValueError, TypeError):
+        return jsonify({"message": "Invalid month or year"}), 400
+
+    connection = mysql.connector.connect(
+        host="db",
+        port="3306",
+        database="finance",
+        user="visitor",
+        password="12345"
+    )
+
+    stmt = connection.cursor(dictionary=True)
+
+    try:
+        query = """
+            SELECT
+                b.id,
+                b.category,
+                b.budget_limit,
+                b.budget_month,
+                b.budget_year,
+
+                COALESCE(SUM(t.amount), 0) AS spent
+
+            FROM budgets b
+
+            LEFT JOIN transactions t
+                ON t.account_id IN (
+                    SELECT id
+                    FROM accounts
+                    WHERE user_id = b.user_id
+                )
+                AND t.category = b.category
+                AND t.transaction_type = 'Expense'
+                AND MONTH(t.transaction_date) = b.budget_month
+                AND YEAR(t.transaction_date) = b.budget_year
+
+            WHERE b.user_id = %s
+              AND b.budget_month = %s
+              AND b.budget_year = %s
+
+            GROUP BY b.id
+
+            ORDER BY b.category
+        """
+
+        stmt.execute(query, (user_id, month, year))
+
+        budgets = stmt.fetchall()
+
+        return jsonify(budgets), 200
+
+    except Exception as error:
+        print("Budget retrieval error:", error)
+
+        return jsonify({
+            "message": "Failed to retrieve budgets"
+        }), 500
+
+    finally:
+        stmt.close()
+        connection.close()
+
+
+@app.route("/api/budgets", methods=["POST"])
+def save_budget():
+
+    if "id" not in session:
+        return jsonify({"message": "Not logged in"}), 401
+
+    data = request.get_json() or {}
+
+    category = data.get("category")
+    budget_limit = data.get("budget_limit")
+    month = data.get("budget_month")
+    year = data.get("budget_year")
+
+    if not isinstance(category, str) or not category.strip():
+        return jsonify({"message": "Category is required"}), 400
+
+    category = category.strip()
+
+    if len(category) > 100:
+        return jsonify({"message": "Category is too long"}), 400
+
+    try:
+        budget_limit = Decimal(str(budget_limit))
+        month = int(month)
+        year = int(year)
+
+        if not budget_limit.is_finite() or budget_limit <= 0:
+            raise ValueError()
+
+        if budget_limit > Decimal("9999999999.99"):
+            raise ValueError()
+
+        if month < 1 or month > 12:
+            raise ValueError()
+
+        if year < 1000 or year > 9999:
+            raise ValueError()
+
+    except (ValueError, TypeError, InvalidOperation):
+        return jsonify({
+            "message": "Please provide a valid budget amount, month and year"
+        }), 400
+
+    user_id = session["id"]
+
+    connection = mysql.connector.connect(
+        host="db",
+        port="3306",
+        database="finance",
+        user="visitor",
+        password="12345"
+    )
+
+    stmt = connection.cursor()
+
+    try:
+        query = """
+            INSERT INTO budgets
+                (user_id, category, budget_limit, budget_month, budget_year)
+
+            VALUES (%s, %s, %s, %s, %s)
+
+            ON DUPLICATE KEY UPDATE
+                budget_limit = VALUES(budget_limit)
+        """
+
+        stmt.execute(
+            query,
+            (
+                user_id,
+                category,
+                budget_limit,
+                month,
+                year
+            )
+        )
+
+        connection.commit()
+
+        return jsonify({
+            "message": "Budget saved successfully"
+        }), 201
+
+    except Exception as error:
+        connection.rollback()
+
+        print("Budget save error:", error)
+
+        return jsonify({
+            "message": "Failed to save budget"
+        }), 500
+
+    finally:
+        stmt.close()
+        connection.close()
+
+
+@app.route("/api/budgets/<int:budget_id>", methods=["DELETE"])
+def delete_budget(budget_id):
+
+    if "id" not in session:
+        return jsonify({"message": "Not logged in"}), 401
+
+    connection = mysql.connector.connect(
+        host="db",
+        port="3306",
+        database="finance",
+        user="visitor",
+        password="12345"
+    )
+
+    stmt = connection.cursor()
+
+    try:
+        query = """
+            DELETE FROM budgets
+            WHERE id = %s
+            AND user_id = %s
+        """
+
+        stmt.execute(query, (budget_id, session["id"]))
+
+        connection.commit()
+
+        if stmt.rowcount == 0:
+            return jsonify({
+                "message": "Budget not found"
+            }), 404
+
+        return jsonify({
+            "message": "Budget deleted successfully"
+        }), 200
+
+    except Exception as error:
+        connection.rollback()
+
+        print("Budget deletion error:", error)
+
+        return jsonify({
+            "message": "Failed to delete budget"
+        }), 500
+
+    finally:
         stmt.close()
         connection.close()
 
