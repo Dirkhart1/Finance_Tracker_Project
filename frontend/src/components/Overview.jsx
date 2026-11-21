@@ -431,15 +431,18 @@ function Overview() {
                                 required
                                 onChange={(e) => setMonth(e.target.value)}
                             />
-                            <br/>Max Expanse:
-                            <input
-                                type="text"
-                                id="expense"
-                                placeholder="(integer value)"
-                                value={max_expense}
-                                required
-                                onChange={(e) => setMax(e.target.value)}
-                            />
+                            {bar_switch === 1 ? "" : 
+                                <>
+                                    <br/>Max Expense:
+                                    <input
+                                        type="text"
+                                        id="expense"
+                                        placeholder="(integer value)"
+                                        value={max_expense}
+                                        required
+                                        onChange={(e) => setMax(e.target.value)}
+                                    />                                   
+                                </>}
                         </div>
                         <button type="submit" id="manual" onClick={barSwitch}>{bar_switch === 1 ? "Expenses" : "Savings"}</button>
                         <button type="submit" id="manual" onClick={handleManual}>Submit</button>
