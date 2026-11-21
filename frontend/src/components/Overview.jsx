@@ -7,6 +7,8 @@ function Overview() {
     const [month, setMonth] = useState("");
     const [year, setYear] = useState("");
     const [saving_rates, setRate] = useState({});
+    const [bar_switch, setSwitch] = useState(0);
+    const [max_expense, setMax] = useState(500);
     const [transactions, setTransactions] = useState([]);
 
     useEffect(() => {
@@ -161,7 +163,9 @@ function Overview() {
                 credentials: "include",
                 body: JSON.stringify({
                     month,
-                    year
+                    year,
+                    max_expense,
+                    bar_switch
                 })
             });
             const data = await res.json();
@@ -202,7 +206,9 @@ function Overview() {
                 credentials: "include",
                 body: JSON.stringify({
                     newMonth,
-                    newYear
+                    newYear,
+                    max_expense,
+                    bar_switch
                 })
             });
             const data = await res.json();
@@ -240,7 +246,9 @@ function Overview() {
                 credentials: "include",
                 body: JSON.stringify({
                     newMonth,
-                    newYear
+                    newYear,
+                    max_expense,
+                    bar_switch
                 })
             });
             const data = await res.json();
@@ -249,6 +257,57 @@ function Overview() {
             console.error("request error:", error);
             alert("Could not connect to server");
         }
+    }
+    const barSwitch = async(e) => {
+    	e.preventDefault();
+    	if(bar_switch + 1 > 1)
+    	  {
+    	  setSwitch(0);
+    	  try{
+      		  const res = await fetch('/api/bargraph', {
+    			  method: "POST",
+    			  headers: {
+    				  "Content-Type": "application/json"
+    			  },
+    			  credentials: "include",
+    			  body: JSON.stringify({
+    				  month,
+    				  year,
+    				  max_expense,
+    				  bar_switch: bar_switch - 1
+    			  })
+    		  });
+    	  const data = await res.json();
+    	  setRate(data);
+    	  } catch(error) {
+    	      console.error("request error:", error);
+    	      alert("Could not connect to server");
+    	  }
+    	  }
+    	else
+    	  {
+    	  setSwitch(1);
+    	  try{
+      		  const res = await fetch('/api/bargraph', {
+    			  method: "POST",
+    			  headers: {
+    				  "Content-Type": "application/json"
+    			  },
+    			  credentials: "include",
+    			  body: JSON.stringify({
+    				  month,
+    				  year,
+    				  max_expense,
+    				  bar_switch: bar_switch + 1
+    			  })
+    		  });
+    	  const data = await res.json();
+    	  setRate(data);
+    	  } catch(error) {
+    	      console.error("request error:", error);
+    	      alert("Could not connect to server");
+    	  }
+    	  }
     }
     return (
         <>
@@ -338,14 +397,14 @@ function Overview() {
 
             <section className="dashboard-grid">
 
-
+{/*  work area  */}
                 {/* Chart */}
                 <div className="card panel">
 
                     <div className="panel-header">
                         <div>
                             <h2 className="panel-title">
-                                Saving Rates (%)
+                                {bar_switch === 1 ? "Savings Rates (%)" : "Expenses ($)"}
                             </h2>
 
                             <div className="panel-subtitle">
@@ -363,7 +422,7 @@ function Overview() {
                                 onChange={(e) => setYear(e.target.value)}
                             />
 
-                            Month:
+                            <br/>Month:
                             <input
                                 type="text"
                                 id="month"
@@ -372,31 +431,47 @@ function Overview() {
                                 required
                                 onChange={(e) => setMonth(e.target.value)}
                             />
+                            <br/>Max Expanse:
+                            <input
+                                type="text"
+                                id="expense"
+                                placeholder="(integer value)"
+                                value={max_expense}
+                                required
+                                onChange={(e) => setMax(e.target.value)}
+                            />
                         </div>
+                        <button type="submit" id="manual" onClick={barSwitch}>{bar_switch === 1 ? "Expenses" : "Savings"}</button>
                         <button type="submit" id="manual" onClick={handleManual}>Submit</button>
                         <button type="submit" onClick={handleLeftArrow}>⬅️ </button>
                         <button type="submit" onClick={handleRightArrow}>➡️ </button>
                     </div>
                     <div className="chart">
                         <div className="chart-grid">
-                            <div className="chart-line">500</div>
-                            <div className="chart-line">400</div>
-                            <div className="chart-line">300</div>
-                            <div className="chart-line">200</div>
-                            <div className="chart-line">100</div>
+                            {bar_switch === 1 ? 
+                            ([100, 75, 50, 25, 0].map(value => (
+                            	<div className="chart-line" key={value}>{value}%</div>
+                            )))  :
+                            ([max_expense, max_expense * 3 / 4, max_expense / 2, max_expense / 4, 0].map((value, index) => (
+                            	<div className="chart-line" key={index}>{value}$</div>
+                            ))
+                            
+                            )}
                         </div>
 
                         <div className="bars">
-
-                            <div className="bar" style={{ height: saving_rates.perc1 * 100 + "%" }}></div>
-                            <div className="bar" style={{ height: saving_rates.perc2 * 100 + "%" }}></div>
-                            <div className="bar" style={{ height: saving_rates.perc3 * 100 + "%" }}></div>
-                            <div className="bar" style={{ height: saving_rates.perc4 * 100 + "%" }}></div>
-                            <div className="bar" style={{ height: saving_rates.perc5 * 100 + "%" }}></div>
-                            <div className="bar" style={{ height: saving_rates.perc6 * 100 + "%" }}></div>
-                            <div className="bar" style={{ height: saving_rates.perc7 * 100 + "%" }}></div>
-                            <div className="bar" style={{ height: saving_rates.perc8 * 100 + "%" }}></div>
-                            <div className="bar" style={{ height: saving_rates.perc9 * 100 + "%" }}></div>
+                            {bar_switch === 1 ?
+                            (
+                            Array.from({length: 9}, (_, index) =>(
+                            	<div className="bar" key={index} style={{ height: `${saving_rates[`perc${index + 1}`] * 100}%` }}></div>
+                            )
+                            )) 
+                            :
+                            (
+                            Array.from({length: 9}, (_, index) =>(
+                                <div className="bar" key={index} style={{ height: `${saving_rates[`perc${index + 1}`] <= Number(max_expense) ? saving_rates[`perc${index + 1}`] / max_expense * 100 : 0}%` }}></div>
+                            )	
+                            ))}
 
                         </div>
 
@@ -415,7 +490,7 @@ function Overview() {
                     </div>
 
                 </div>
-
+{/* work area  */}
 
                 {/* Breakdown */}
 

@@ -234,7 +234,7 @@ def get_savings():
     # user (by the expression 'A.user_id = %s').
     query = """
         select sum(case when transaction_type = 'Income' then T.amount else 0
-        end) as earnings, sum(case when transaction_type = 'Payment' then
+        end) as earnings, sum(case when transaction_type = 'Expense' then
         T.amount else 0 end) as expenses from transactions as T left join
         accounts as A on T.account_id = A.id where A.user_id = %s;
         """
@@ -255,7 +255,9 @@ def BarGraph():
         year = data.get("newYear")
     else:
         year = data.get("year")
-    saving_rates = {}
+    bar_switch = data.get("bar_switch")
+    max_expense = data.get("max_expense")
+    info_months = {}
     if not str(year).isdigit():
         return jsonify({"message": "invalid year"}), 401
     if not str(month).isdigit():
@@ -273,25 +275,35 @@ def BarGraph():
         user = "visitor",
         password = "12345")
     stmt = connection.cursor(dictionary=True)
-    #   This SQL statement adds all the values under the 'transaction_type'
-    # column with the value being 'Income' and subtracts the result from
-    # the sum of each value under the same column but with the value being
-    # 'Payment'. The subtracted result is then divided by a sum of all
-    # values under the same column as the previous sums with a value being
-    # 'Income'. The total is the savings rate known as 'Rate' and the function
-    # 'monthname()' extracts the month's name from a concatenated string, both
-    # results are returned from the database server. These resultant values are
-    # relative to a specific user 'user_id' within a certain month 'month'
-    # and year 'year'.
-    query = """
-        select ((sum(case when T.transaction_type = 'Income' then T.amount
-        else 0 end) - sum(case when T.transaction_type = 'Payment' then
-        T.amount else 0 end)) / sum(case when T.transaction_type = 'Income'
-        then T.amount else 1 end)) as Rate, monthname(concat('2026-',%s, '-1'))
-        as mon from transactions as T left join accounts as A on A.id =
-        T.account_id where A.user_id = %s and month(T.transaction_date) = %s
-        and year(T.transaction_date) = %s;
-        """
+    query = ""
+    if bar_switch:
+        #   This SQL statement adds all the values under the 'transaction_type'
+        # column with the value being 'Income' and subtracts the result from
+        # the sum of each value under the same column but with the value being
+        # 'Payment'. The subtracted result is then divided by a sum of all
+        # values under the same column as the previous sums with a value being
+        # 'Income'. The total is the savings rate known as 'Rate' and the
+        # function 'monthname()' extracts the month's name from a concatenated
+        # string, both results are returned from the database server. These
+        # resultant values are relative to a specific user 'user_id' within a
+        # certain month 'month' and year 'year'.
+        query = """
+            select ((sum(case when T.transaction_type = 'Income' then T.amount
+            else 0 end) - sum(case when T.transaction_type = 'Expense' then
+            T.amount else 0 end)) / sum(case when T.transaction_type = 'Income'
+            then T.amount else 1 end)) as info, monthname(concat('2026-',%s,
+            '-1')) as mon from transactions as T left join accounts as A on
+            A.id = T.account_id where A.user_id = %s and
+            month(T.transaction_date) = %s and year(T.transaction_date) = %s;
+            """
+    else:
+        query = """
+            select sum(T.amount) as info, monthname(concat('2026-', %s, '-1'))
+            as mon from transactions as T left join accounts as A on
+            A.id = T.account_id where A.user_id = %s and
+            month(T.transaction_date) = %s and year(T.transaction_date) = %s
+            and T.amount <= %s;
+            """
     month = month - 4
     #   This for loop requests information about a user's savings rate on a
     # certain month and year. This loop only calculates 9 different rates,
@@ -305,15 +317,18 @@ def BarGraph():
         elif month < 1:
             month = month + 12
             year = year - 1
-        stmt.execute(query, (month, user_id, month, year))
-        saving_rate = stmt.fetchone()
-        saving_rates["perc" + str(inc)] = saving_rate["Rate"]
-        saving_rates["mon" + str(inc)] = saving_rate["mon"]
-        saving_rates["year" + str(inc)] = year
+        if bar_switch:
+            stmt.execute(query, (month, user_id, month, year))
+        else:
+            stmt.execute(query, (month, user_id, month, year, max_expense))
+        info_month = stmt.fetchone()
+        info_months["perc" + str(inc)] = info_month["info"]
+        info_months["mon" + str(inc)] = info_month["mon"]
+        info_months["year" + str(inc)] = year
         month = month + 1
     stmt.close()
     connection.close()
-    return jsonify(saving_rates), 200
+    return jsonify(info_months), 200
 
 # Transactions tab
 
