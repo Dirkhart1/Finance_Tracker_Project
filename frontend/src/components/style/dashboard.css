@@ -4,7 +4,6 @@
 ========================================= */
 
 :root {
-  /* Main colors */
   --bg: #EDF3EF;
   --sidebar: #FFFFFF;
   --topbar: #F9FCFA;
@@ -12,31 +11,25 @@
   --surface-alt: #F8FBF9;
   --surface-hover: #E5F2EA;
 
-  /* Borders and shadows */
   --border: #D6E3DB;
   --border-light: #E5EDE8;
 
-  /* Text */
   --text: #263B35;
   --text-muted: #687D73;
   --text-dim: #82958B;
 
-  /* Accent colors */
   --accent: #27AE83;
   --accent-hover: #219B74;
   --accent-light: #DDF5EA;
 
-  /* Status colors */
   --income: #27AE83;
   --expense: #E87979;
   --warning: #E9B85C;
   --blue: #6B91C5;
 
-  /* Layout */
   --sidebar-width: 216px;
   --topbar-height: 72px;
 
-  /* Radius */
   --radius: 12px;
 }
 
@@ -52,7 +45,6 @@ html,
 body {
   margin: 0;
   min-height: 100vh;
-
   background: var(--bg);
   color: var(--text);
 
@@ -176,6 +168,7 @@ input {
   background: transparent;
 
   border-radius: 8px;
+  border: 1px solid #6dc088;
 
   text-decoration: none;
   font-size: 13px;
@@ -191,13 +184,11 @@ input {
 .nav-item.active {
   background: var(--accent-light);
   color: var(--accent-hover);
-
   font-weight: 600;
 }
 
 .nav-icon {
   width: 15px;
-
   text-align: center;
   color: var(--text-dim);
 }
@@ -211,14 +202,12 @@ input {
 .logout-div {
   display: flex;
   flex-direction: column;
-
   margin-top: auto;
 }
 
 .logout-button {
   height: 40px;
   padding: 0 11px;
-
   width: 100%;
 
   font-size: 13px;
@@ -230,7 +219,6 @@ input {
   border-radius: 8px;
 
   cursor: pointer;
-
   transition: background 150ms ease;
 }
 
@@ -270,7 +258,6 @@ input {
 .page-title {
   font-size: 16px;
   font-weight: 600;
-
   color: var(--text);
 }
 
@@ -280,8 +267,6 @@ input {
   gap: 12px;
 }
 
-/* Icon button */
-
 .icon-button {
   width: 34px;
   height: 34px;
@@ -290,14 +275,12 @@ input {
   place-items: center;
 
   color: var(--text-muted);
-
   background: #EDF3EF;
 
   border: 1px solid var(--border);
   border-radius: 8px;
 
   cursor: pointer;
-
   transition: all 150ms ease;
 }
 
@@ -330,18 +313,15 @@ input {
 
 .main {
   margin-left: var(--sidebar-width);
-
   padding-top: var(--topbar-height);
 
   width: calc(100% - var(--sidebar-width));
-
   min-height: 100vh;
 }
 
 .content {
   width: 100%;
   padding: 32px;
-
   overflow: auto;
 }
 
@@ -363,7 +343,6 @@ input {
 
 .heading p {
   margin: 0;
-
   color: var(--text-muted);
   font-size: 13px;
 }
@@ -401,8 +380,7 @@ input {
 
 .stats {
   display: grid;
-
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(3, 1fr);
 
   gap: 16px;
   margin-bottom: 24px;
@@ -450,8 +428,7 @@ input {
   display: grid;
 
   grid-template-columns:
-    minmax(0, 2fr)
-    minmax(280px, 0.85fr);
+    minmax(0, 2fr) minmax(280px, 0.85fr);
 
   gap: 16px;
 }
@@ -476,6 +453,9 @@ input {
   align-items: center;
   justify-content: space-between;
 
+  flex-wrap: wrap;
+  gap: 12px;
+
   margin-bottom: 24px;
 }
 
@@ -496,11 +476,11 @@ input {
 }
 
 /* =========================================
-   CHART
+   MONTHLY NET GAIN CHART
 ========================================= */
 
 .chart {
-  height: 280px;
+  height: 300px;
 
   position: relative;
 
@@ -513,6 +493,8 @@ input {
 
   border-bottom: 1px solid var(--border);
 }
+
+/* Y-axis grid */
 
 .chart-grid {
   position: absolute;
@@ -533,7 +515,14 @@ input {
   background: #E5EEE9;
 
   opacity: 1;
+
+  position: relative;
+
+  color: var(--text-dim);
+  font-size: 10px;
 }
+
+/* Bar area */
 
 .bars {
   width: 100%;
@@ -541,6 +530,7 @@ input {
 
   display: flex;
   align-items: flex-end;
+  justify-content: space-around;
 
   gap: 10px;
 
@@ -548,31 +538,81 @@ input {
   z-index: 1;
 }
 
-.bar {
+/* Individual bar container */
+
+.bar-container {
+  position: relative;
+
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+
   flex: 1;
+  height: 100%;
+
+  min-width: 0;
+}
+
+/* Individual bars */
+
+.bar {
+  width: 55%;
   min-width: 8px;
 
-  background: var(--accent);
+  background: var(--income);
 
-  opacity: 0.75;
+  border-radius: 5px 5px 0 0;
 
-  border-radius: 4px 4px 0 0;
+  opacity: 0.85;
 
-  transition: opacity 120ms ease;
+  transition:
+    height 300ms ease,
+    opacity 150ms ease,
+    background-color 150ms ease;
 }
 
 .bar:hover {
   opacity: 1;
 }
 
+/* Dollar amount above each bar */
+
+.bar-value {
+  position: absolute;
+
+  font-size: 10px;
+  font-weight: 600;
+
+  white-space: nowrap;
+  text-align: center;
+
+  color: var(--text);
+
+  z-index: 3;
+
+  pointer-events: none;
+}
+
+/* Month labels */
+
 .chart-labels {
   display: flex;
-  justify-content: space-between;
+  justify-content: space-around;
 
-  margin-top: 10px;
+  gap: 10px;
+
+  margin-top: 12px;
 
   color: var(--text-dim);
   font-size: 10px;
+
+  text-align: center;
+}
+
+.chart-labels span {
+  flex: 1;
+  min-width: 0;
+  line-height: 1.5;
 }
 
 /* =========================================
@@ -595,25 +635,17 @@ input {
 
   border-radius: 50%;
 
-  background:
-    conic-gradient(
-      #27AE83 0 32%,
-      #79CBA9 32% 50%,
-      #6B91C5 50% 63%,
-      #E87979 63% 75%,
-      #E9C879 75% 83%,
-      #A7B8AE 83% 100%
-    );
+  position: relative;
 
   display: grid;
   place-items: center;
 }
 
-.donut::after {
+.donut::before {
   content: "";
 
-  width: 120px;
-  height: 120px;
+  position: absolute;
+  inset: 18%;
 
   background: var(--surface-alt);
 
@@ -656,15 +688,18 @@ input {
 
 .breakdown-value {
   color: var(--text);
-
   font-variant-numeric: tabular-nums;
 }
 
 /* =========================================
-   SEARCH BAR
+   MONTH / YEAR INPUTS
 ========================================= */
 
 .topTextBar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+
   background: #FFFFFF;
   color: var(--text);
 
@@ -672,18 +707,79 @@ input {
   border-radius: 8px;
 
   padding: 7px;
+
+  font-size: 12px;
 }
 
 .topTextBar input {
+  width: 65px;
+
   background: transparent;
   color: var(--text);
 
   border: none;
   outline: none;
+
+  font-size: 12px;
 }
 
 .topTextBar input::placeholder {
   color: var(--text-dim);
+}
+
+/* =========================================
+   BUTTONS
+========================================= */
+
+.arrow-button {
+  background: #27AE83;
+  color: #FFFFFF;
+
+  border: none;
+  border-radius: 9px;
+
+  height: 30px;
+  width: 50px;
+
+  font-size: 20px;
+  font-weight: 700;
+
+  cursor: pointer;
+
+  transition: all 0.2s ease;
+}
+
+.arrow-button:hover {
+  background: #219B74;
+  transform: translateY(-1px);
+}
+
+.submit-button {
+  background: #27AE83;
+  color: #FFFFFF;
+
+  border: none;
+  border-radius: 9px;
+
+  height: 30px;
+  width: 80px;
+
+  font-size: 14px;
+  font-weight: 700;
+
+  cursor: pointer;
+
+  transition: all 0.2s ease;
+}
+
+.submit-button:hover {
+  background: #219B74;
+  transform: translateY(-1px);
+}
+
+.arrow-button:active,
+.submit-button:active {
+  transform: scale(0.97);
 }
 
 /* =========================================
@@ -753,14 +849,38 @@ input {
     padding: 18px;
   }
 
+  .panel-header {
+    align-items: flex-start;
+  }
+
   .topTextBar {
     padding: 5px;
+    flex-wrap: wrap;
+  }
+
+  .chart {
+    height: 260px;
   }
 
   .chart-line {
-    position: relative;
-    left: -35px;
-    text-align: right;
+    font-size: 9px;
+  }
+
+  .bar-value {
+    font-size: 8px;
+  }
+
+  .bars {
+    gap: 5px;
+  }
+
+  .bar {
+    width: 65%;
+  }
+
+  .chart-labels {
+    font-size: 9px;
+    gap: 5px;
   }
 
 }
@@ -779,19 +899,16 @@ input {
     font-size: 24px;
   }
 
-}
+  .panel {
+    padding: 14px;
+  }
 
-.donut {
-    width: 190px;
-    height: 190px;
-    border-radius: 50%;
-    position: relative;
-}
+  .chart {
+    height: 230px;
+  }
 
-.donut::before {
-    content: "";
-    position: absolute;
-    inset: 18%;
-    background: #f7faf8;
-    border-radius: 50%;
+  .bar-value {
+    font-size: 7px;
+  }
+
 }

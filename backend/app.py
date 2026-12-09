@@ -4,6 +4,7 @@ import mysql.connector
 import secrets
 import re
 from decimal import Decimal, InvalidOperation
+import calendar
 
 app = Flask(__name__)
 
@@ -243,77 +244,142 @@ def get_savings():
     stmt.close()
     connection.close()
     return jsonify(savings), 200
-@app.route("/api/bargraph", methods = ["POST"])
+@app.route("/api/bargraph", methods=["POST"])
 def BarGraph():
+
+    if "id" not in session:
+        return jsonify({"message": "Not logged in"}), 401
+
+    data = request.get_json() or {}
+
+    month = data.get("newMonth", data.get("month"))
+    year = data.get("newYear", data.get("year"))
+
+    try:
+        month = int(month)
+        year = int(year)
+
+        if month < 1 or month > 12:
+            return jsonify({"message": "Month out of range (1 - 12)"}), 400
+
+        if year < 1000 or year > 9999:
+            return jsonify({"message": "Year out of range (1000 - 9999)"}), 400
+
+    except (ValueError, TypeError):
+        return jsonify({"message": "Invalid month or year"}), 400
+
     user_id = session["id"]
-    data = request.get_json()
-    if data.get("newMonth") is not None:
-        month = data.get("newMonth")
-    else:
-        month = data.get("month")
-    if data.get("newYear") is not None:
-        year = data.get("newYear")
-    else:
-        year = data.get("year")
-    saving_rates = {}
-    if not str(year).isdigit():
-        return jsonify({"message": "invalid year"}), 401
-    if not str(month).isdigit():
-        return jsonify({"message": "invalid month"}), 401
-    month = int(month)
-    year = int(year)
-    if month > 12 or month < 1:
-        return jsonify({"message": "month out of range (1 - 12)"}), 401
-    if year < 1000 or year > 9999:
-        return jsonify({"message": "year out of range (1000 - 9999)"}), 401
+
     connection = mysql.connector.connect(
-        host = "db",
-        port = "3306",
-        database = "finance",
-        user = "visitor",
-        password = "12345")
+        host="db",
+        port="3306",
+        database="finance",
+        user="visitor",
+        password="12345"
+    )
+
     stmt = connection.cursor(dictionary=True)
-    #   This SQL statement adds all the values under the 'transaction_type'
-    # column with the value being 'Income' and subtracts the result from
-    # the sum of each value under the same column but with the value being
-    # 'Payment'. The subtracted result is then divided by a sum of all
-    # values under the same column as the previous sums with a value being
-    # 'Income'. The total is the savings rate known as 'Rate' and the function
-    # 'monthname()' extracts the month's name from a concatenated string, both
-    # results are returned from the database server. These resultant values are
-    # relative to a specific user 'user_id' within a certain month 'month'
-    # and year 'year'.
+
     query = """
-        select ((sum(case when T.transaction_type = 'Income' then T.amount
-        else 0 end) - sum(case when T.transaction_type = 'Payment' then
-        T.amount else 0 end)) / sum(case when T.transaction_type = 'Income'
-        then T.amount else 1 end)) as Rate, monthname(concat('2026-',%s, '-1'))
-        as mon from transactions as T left join accounts as A on A.id =
-        T.account_id where A.user_id = %s and month(T.transaction_date) = %s
-        and year(T.transaction_date) = %s;
-        """
-    month = month - 4
-    #   This for loop requests information about a user's savings rate on a
-    # certain month and year. This loop only calculates 9 different rates,
-    # 4 of them before the rate relative to the user specified month 'month',
-    # and four after it. The savings rate with its associated month and year
-    # are assigned into a dictionary type list called 'saving_rates'.
-    for inc in range(1, 9 + 1):
-        if month > 12:
-            month = month - 12
-            year = year + 1
-        elif month < 1:
-            month = month + 12
-            year = year - 1
-        stmt.execute(query, (month, user_id, month, year))
-        saving_rate = stmt.fetchone()
-        saving_rates["perc" + str(inc)] = saving_rate["Rate"]
-        saving_rates["mon" + str(inc)] = saving_rate["mon"]
-        saving_rates["year" + str(inc)] = year
-        month = month + 1
-    stmt.close()
-    connection.close()
-    return jsonify(saving_rates), 200
+        SELECT
+            COALESCE(
+                SUM(
+                    CASE
+                        WHEN t.transaction_type = 'Income'
+                        THEN t.amount
+                        ELSE 0
+                    END
+                ), 0
+            ) -
+            COALESCE(
+                SUM(
+                    CASE
+                        WHEN t.transaction_type IN ('Expense', 'Payment')
+                        THEN t.amount
+                        ELSE 0
+                    END
+                ), 0
+            ) AS net_gained
+
+        FROM transactions t
+
+        JOIN accounts a
+            ON a.id = t.account_id
+
+        WHERE a.user_id = %s
+          AND MONTH(t.transaction_date) = %s
+          AND YEAR(t.transaction_date) = %s
+    """
+
+    saving_rates = {}
+
+    try:
+        # Start four months before the selected month.
+        start_month = month - 4
+        start_year = year
+
+        monthly_values = []
+
+        # Retrieve nine consecutive months.
+        for i in range(9):
+
+            current_month = start_month + i
+            current_year = start_year
+
+            while current_month < 1:
+                current_month += 12
+                current_year -= 1
+
+            while current_month > 12:
+                current_month -= 12
+                current_year += 1
+
+            stmt.execute(
+                query,
+                (user_id, current_month, current_year)
+            )
+
+            result = stmt.fetchone()
+
+            net_gained = float(result["net_gained"] or 0)
+
+            monthly_values.append({
+                "amount": net_gained,
+                "month": calendar.month_name[current_month],
+                "year": current_year
+            })
+
+        # Automatically determine the graph's maximum positive value.
+        max_gain = max(
+            [max(item["amount"], 0) for item in monthly_values],
+            default=0
+        )
+
+        if max_gain == 0:
+            max_gain = 1
+
+        # Return monthly amounts and their corresponding labels.
+        for i, item in enumerate(monthly_values, start=1):
+
+            saving_rates[f"amount{i}"] = item["amount"]
+            saving_rates[f"mon{i}"] = item["month"]
+            saving_rates[f"year{i}"] = item["year"]
+
+        saving_rates["maxGain"] = max_gain
+
+        return jsonify(saving_rates), 200
+
+    except Exception as error:
+
+        print("Bar graph error:", error)
+
+        return jsonify({
+            "message": "Failed to retrieve monthly net gains"
+        }), 500
+
+    finally:
+        stmt.close()
+        connection.close()
 
 # Transactions tab
 
@@ -523,7 +589,6 @@ def add_transaction():
 @app.route("/api/transactions/<int:transaction_id>", methods=["DELETE"])
 def delete_transaction(transaction_id):
 
-    # Make sure user is logged in
     if "id" not in session:
         return jsonify({
             "message": "Not logged in"
@@ -539,70 +604,30 @@ def delete_transaction(transaction_id):
         password="12345"
     )
 
-    stmt = connection.cursor(dictionary=True)
+    stmt = connection.cursor()
 
     try:
 
-        # Get transaction and verify account ownership
         query = """
-            SELECT
-                t.id,
-                t.account_id,
-                t.transaction_type,
-                t.amount
+            DELETE t
             FROM transactions t
             JOIN accounts a
                 ON t.account_id = a.id
             WHERE t.id = %s
-              AND a.user_id = %s
-            """
+            AND a.user_id = %s
+        """
 
         stmt.execute(query, (transaction_id, user_id))
 
-        transaction = stmt.fetchone()
-
-        if transaction is None:
+        if stmt.rowcount == 0:
             return jsonify({
                 "message": "Transaction not found"
             }), 404
 
-        # Reverse the transaction's effect on the balance
-        if transaction["transaction_type"] == "Income":
-
-            query = """
-                UPDATE accounts
-                SET balance = balance - %s
-                WHERE id = %s
-                """
-
-        else:
-
-            query = """
-                UPDATE accounts
-                SET balance = balance + %s
-                WHERE id = %s
-                """
-
-        stmt.execute(
-            query,
-            (
-                transaction["amount"],
-                transaction["account_id"]
-            )
-        )
-
-        # Delete transaction
-        query = """
-            DELETE FROM transactions
-            WHERE id = %s
-            """
-
-        stmt.execute(query, (transaction_id,))
-
         connection.commit()
 
         return jsonify({
-            "message": "Transaction deleted"
+            "message": "Transaction deleted successfully"
         }), 200
 
     except Exception as error:
@@ -612,7 +637,8 @@ def delete_transaction(transaction_id):
         print("Delete transaction error:", error)
 
         return jsonify({
-            "message": "Failed to delete transaction"
+            "message": "Failed to delete transaction",
+            "error": str(error)
         }), 500
 
     finally:

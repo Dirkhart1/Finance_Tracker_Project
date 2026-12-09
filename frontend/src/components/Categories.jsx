@@ -17,9 +17,9 @@ function Categories() {
 
     const [transactions, setTransactions] = useState([]);
     const [loading, setLoading] = useState(true);
-    const [selectedMonth, setSelectedMonth] = useState(
-        new Date().toISOString().slice(0, 7)
-    );
+
+    // ALL TIME is selected by default
+    const [selectedMonth, setSelectedMonth] = useState("");
 
     const [categoryOrder, setCategoryOrder] = useState(
         defaultCategories
@@ -33,20 +33,33 @@ function Categories() {
         const savedOrder = localStorage.getItem("categoryOrder");
 
         if (savedOrder) {
+
             try {
+
                 const parsedOrder = JSON.parse(savedOrder);
 
                 if (Array.isArray(parsedOrder)) {
+
                     setCategoryOrder([
-                        ...parsedOrder,
+                        ...parsedOrder.filter(
+                            category => defaultCategories.includes(category)
+                        ),
                         ...defaultCategories.filter(
                             category => !parsedOrder.includes(category)
                         )
                     ]);
+
                 }
+
             } catch (error) {
-                console.error("Could not load category order:", error);
+
+                console.error(
+                    "Could not load category order:",
+                    error
+                );
+
             }
+
         }
 
     }, []);
@@ -78,9 +91,11 @@ function Categories() {
                 const data = await response.json();
 
                 if (!response.ok) {
+
                     throw new Error(
                         data.message || "Failed to load transactions"
                     );
+
                 }
 
                 setTransactions(data);
@@ -97,33 +112,73 @@ function Categories() {
                 setLoading(false);
 
             }
+
         };
 
         loadTransactions();
 
     }, []);
 
+    // Convert transaction date to YYYY-MM-DD
+    const getTransactionDate = (date) => {
+
+        if (!date) {
+            return "";
+        }
+
+        if (typeof date === "string") {
+            return date.slice(0, 10);
+        }
+
+        const parsedDate = new Date(date);
+
+        if (Number.isNaN(parsedDate.getTime())) {
+            return "";
+        }
+
+        const year = parsedDate.getFullYear();
+
+        const month = String(
+            parsedDate.getMonth() + 1
+        ).padStart(2, "0");
+
+        const day = String(
+            parsedDate.getDate()
+        ).padStart(2, "0");
+
+        return `${year}-${month}-${day}`;
+
+    };
+
     // Filter transactions by selected month
     const filteredTransactions = transactions.filter(transaction => {
 
+        // ALL TIME
         if (!selectedMonth) {
             return true;
         }
 
-        const transactionDate = String(
+        const transactionDate = getTransactionDate(
             transaction.transaction_date
-        ).slice(0, 10);
+        );
 
-        return transactionDate.startsWith(selectedMonth);
+        if (!transactionDate) {
+            return false;
+        }
+
+        const transactionMonth = transactionDate.slice(0, 7);
+
+        return transactionMonth === selectedMonth;
 
     });
 
-    // Calculate financial information for each category
+    // Calculate category totals
     const categoryTotals = {};
 
     filteredTransactions.forEach(transaction => {
 
         const category = transaction.category || "Other";
+
         const amount = Number(transaction.amount) || 0;
 
         if (!categoryTotals[category]) {
@@ -147,34 +202,50 @@ function Categories() {
 
     });
 
-    // Include standard categories and any custom database categories
+    // Include standard and custom categories
     const allCategories = [
-        ...categoryOrder,
-        ...Object.keys(categoryTotals).filter(
-            category => !categoryOrder.includes(category)
-        )
+        ...new Set([
+            ...categoryOrder,
+            ...Object.keys(categoryTotals)
+        ])
     ];
 
+    // Sort from highest expenses to lowest expenses
+    const sortedCategories = [...allCategories].sort((a, b) => {
+
+        const amountA = categoryTotals[a]?.expenses || 0;
+
+        const amountB = categoryTotals[b]?.expenses || 0;
+
+        return amountB - amountA;
+
+    });
+
+    // Calculate total income
     const totalIncome = filteredTransactions.reduce(
         (total, transaction) => {
 
             return transaction.transaction_type === "Income"
-                ? total + Number(transaction.amount)
+                ? total + (Number(transaction.amount) || 0)
                 : total;
 
-        }, 0
+        },
+        0
     );
 
+    // Calculate total expenses
     const totalExpenses = filteredTransactions.reduce(
         (total, transaction) => {
 
             return transaction.transaction_type === "Expense"
-                ? total + Number(transaction.amount)
+                ? total + (Number(transaction.amount) || 0)
                 : total;
 
-        }, 0
+        },
+        0
     );
 
+    // Calculate net savings
     const netTotal = totalIncome - totalExpenses;
 
     // Currency formatting
@@ -187,7 +258,7 @@ function Categories() {
 
     };
 
-    // Calculate category spending percentage
+    // Calculate spending percentage
     const getPercentage = (amount) => {
 
         if (totalExpenses === 0) {
@@ -198,18 +269,18 @@ function Categories() {
 
     };
 
-    // Rearrange categories
+    // Move categories manually
     const moveCategory = (from, to) => {
 
         if (
             to < 0 ||
-            to >= allCategories.length ||
+            to >= sortedCategories.length ||
             from === to
         ) {
             return;
         }
 
-        const updatedOrder = [...allCategories];
+        const updatedOrder = [...sortedCategories];
 
         const [movedCategory] = updatedOrder.splice(from, 1);
 
@@ -228,13 +299,17 @@ function Categories() {
 
     const handleDrop = (targetCategory) => {
 
-        if (!draggedCategory || draggedCategory === targetCategory) {
+        if (
+            !draggedCategory ||
+            draggedCategory === targetCategory
+        ) {
             return;
         }
 
-        const updatedOrder = [...allCategories];
+        const updatedOrder = [...sortedCategories];
 
         const fromIndex = updatedOrder.indexOf(draggedCategory);
+
         const toIndex = updatedOrder.indexOf(targetCategory);
 
         const [movedCategory] = updatedOrder.splice(fromIndex, 1);
@@ -242,6 +317,7 @@ function Categories() {
         updatedOrder.splice(toIndex, 0, movedCategory);
 
         setCategoryOrder(updatedOrder);
+
         setDraggedCategory(null);
 
     };
@@ -262,12 +338,12 @@ function Categories() {
 
             </div>
 
-
             {/* Month Filter */}
 
             <div className="categories-toolbar">
 
                 <div>
+
                     <label htmlFor="category-month">
                         View Period
                     </label>
@@ -278,17 +354,24 @@ function Categories() {
                         value={selectedMonth}
                         onChange={(e) => setSelectedMonth(e.target.value)}
                     />
+
                 </div>
 
                 <button
-                    className="category-reset-button"
+                    className={`category-reset-button ${
+                        selectedMonth === "" ? "active" : ""
+                    }`}
                     onClick={() => setSelectedMonth("")}
                 >
                     All Time
                 </button>
 
                 <button
-                    className="category-reset-button"
+                    className={`category-reset-button ${
+                        selectedMonth === new Date().toISOString().slice(0, 7)
+                            ? "active"
+                            : ""
+                    }`}
                     onClick={() => setSelectedMonth(
                         new Date().toISOString().slice(0, 7)
                     )}
@@ -315,7 +398,6 @@ function Categories() {
 
                 </div>
 
-
                 <div className="card category-stat-card">
 
                     <div className="category-stat-label">
@@ -327,7 +409,6 @@ function Categories() {
                     </div>
 
                 </div>
-
 
                 <div className="card category-stat-card">
 
@@ -357,13 +438,13 @@ function Categories() {
                         <h2>Category Breakdown</h2>
 
                         <p>
-                            Drag and drop categories to rearrange them.
+                            Sorted by highest to lowest spending.
                         </p>
 
                     </div>
 
                     <span className="category-count">
-                        {allCategories.length} Categories
+                        {sortedCategories.length} Categories
                     </span>
 
                 </div>
@@ -379,7 +460,7 @@ function Categories() {
 
                     <div className="category-list">
 
-                        {allCategories.map((category, index) => {
+                        {sortedCategories.map((category, index) => {
 
                             const totals = categoryTotals[category] || {
                                 income: 0,
@@ -424,7 +505,6 @@ function Categories() {
 
                                         </div>
 
-
                                         <div className="category-controls">
 
                                             <button
@@ -441,7 +521,7 @@ function Categories() {
                                             <button
                                                 title="Move down"
                                                 disabled={
-                                                    index === allCategories.length - 1
+                                                    index === sortedCategories.length - 1
                                                 }
                                                 onClick={() => moveCategory(
                                                     index,
@@ -472,7 +552,6 @@ function Categories() {
 
                                         </div>
 
-
                                         <div>
 
                                             <span className="category-detail-label">
@@ -484,7 +563,6 @@ function Categories() {
                                             </span>
 
                                         </div>
-
 
                                         <div>
 

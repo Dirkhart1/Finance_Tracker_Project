@@ -499,3 +499,24 @@
     height: 42px;
   }
 }
+
+.action-slot {
+    text-align: center;
+    width: 50px;
+}
+
+.delete-button {
+    background-color: transparent;
+    color: #e74c3c;
+    border: none;
+    font-size: 18px;
+    font-weight: bold;
+    cursor: pointer;
+    padding: 5px 10px;
+    transition: 0.2s;
+}
+
+.delete-button:hover {
+    color: #c0392b;
+    transform: scale(1.2);
+}

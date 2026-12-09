@@ -189,6 +189,45 @@ function Transactions() {
         }
     };
 
+    const handleDeleteTransaction = async (transactionId) => {
+
+        const confirmDelete = window.confirm(
+            "Are you sure you want to delete this transaction?"
+        );
+
+        if (!confirmDelete) {
+            return;
+        }
+
+        try {
+
+            const response = await fetch(
+                `http://localhost:5000/api/transactions/${transactionId}`,
+                {
+                    method: "DELETE",
+                    credentials: "include"
+                }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                alert(data.message || "Failed to delete transaction.");
+                return;
+            }
+
+            // Reload transactions from SQL
+            await loadTransactions();
+
+            alert("Transaction deleted successfully.");
+
+        } catch (error) {
+
+            console.error("Failed to delete transaction:", error);
+
+            alert("Could not connect to the server.");
+        }
+    };
     const handleCSVUpload = (e) => {
 
         const file = e.target.files[0];
@@ -532,6 +571,7 @@ function Transactions() {
                             <th className="desc-slot">Description / Payee</th>
                             <th className="amount-slot">Amount</th>
                             <th className="date-slot">Date</th>
+                            <th className="action-slot"> </th>
                         </tr>
                     </thead>
 
@@ -564,7 +604,16 @@ function Transactions() {
                                 <td className="date-slot">
                                     {formatDate(transaction.transaction_date)}
                                 </td>
-
+                                
+                                <td className="action-slot">
+                                    <button
+                                        className="delete-button"
+                                        onClick={() => handleDeleteTransaction(transaction.id)}
+                                        title="Delete transaction"
+                                    >
+                                        X
+                                    </button>
+                                </td>
                             </tr>
                         ))}
                     </tbody>

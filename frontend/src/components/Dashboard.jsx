@@ -7,7 +7,6 @@ import Overview from './Overview'
 import Transactions from './Transactions'
 import Budget from './Budget'
 import Categories from './Categories'
-import Help from './Help'
 
 
 function Dashboard() {
@@ -17,28 +16,19 @@ function Dashboard() {
   const tabs = [
     {
       id: 'overview',
-      label: 'Overview',
-      icon: '▦',
+      label: 'Overview'
     },
     {
       id: 'transactions',
-      label: 'Transactions',
-      icon: '⇄',
+      label: 'Transactions'
     },
     {
       id: 'budget',
-      label: 'Budget',
-      icon: '◎',
+      label: 'Budget'
     },
     {
       id: 'categories',
-      label: 'Categories',
-      icon: '◇',
-    },
-    {
-      id: 'help',
-      label: 'Help',
-      icon: '◇',
+      label: 'Categories'
     },
   ]
 
@@ -70,8 +60,8 @@ function Dashboard() {
       <aside className="sidebar">
 
         <div className="brand">
-          <div className="brand-icon">/|\</div>
-          <span className="brand-name">FinTracker</span>
+          <div className="brand-icon">$</div>
+          <span className="brand-name">Finance Tracker</span>
         </div>
 
         <div className="nav-label">
@@ -87,7 +77,6 @@ function Dashboard() {
                 }`}
               onClick={() => setActiveTab(tab.id)}
             >
-              <span className="nav-icon">{tab.icon}</span>
               <span>{tab.label}</span>
             </button>
           ))}
@@ -110,18 +99,6 @@ function Dashboard() {
           {activeTabLabel}
         </div>
 
-        <div className="topbar-actions">
-
-          <button className="icon-button">
-            +
-          </button>
-
-          <div className="avatar">
-            PF
-          </div>
-
-        </div>
-
       </header>
 
 
@@ -133,7 +110,6 @@ function Dashboard() {
           {activeTab === 'transactions' && <Transactions />}
           {activeTab === 'budget' && <Budget />}
           {activeTab === 'categories' && <Categories />}
-          {activeTab === 'help' && <Help />}
 
         </div>
 
