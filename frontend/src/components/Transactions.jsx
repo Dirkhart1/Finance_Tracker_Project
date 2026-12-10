@@ -228,71 +228,282 @@ function Transactions() {
             alert("Could not connect to the server.");
         }
     };
+
+    const normalizeHeader = (header) => {
+        return String(header || "")
+            .replace(/^\uFEFF/, "")
+            .trim()
+            .toLowerCase()
+            .replace(/[^a-z0-9]/g, "");
+    };
+
+    // Find a column using multiple possible bank header names
+    const findColumn = (headers, aliases) => {
+
+        return headers.find(header =>
+            aliases.includes(normalizeHeader(header))
+        );
+    };
+
+    // Convert different bank date formats into YYYY-MM-DD
+    const parseCSVDate = (value) => {
+
+        if (!value) return "";
+
+        const dateString = String(value).trim();
+
+        // YYYY-MM-DD or YYYY-MM-DDTHH:mm:ss
+        const isoMatch = dateString.match(
+            /^(\d{4})-(\d{1,2})-(\d{1,2})/
+        );
+
+        if (isoMatch) {
+            const [, year, month, day] = isoMatch;
+
+            return `${year}-${month.padStart(2, "0")}-${day.padStart(2, "0")}`;
+        }
+
+        // MM/DD/YYYY or MM-DD-YYYY
+        const usMatch = dateString.match(
+            /^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/
+        );
+
+        if (usMatch) {
+            const [, month, day, year] = usMatch;
+
+            return `${year}-${month.padStart(2, "0")}-${day.padStart(2, "0")}`;
+        }
+
+        // Fallback for other recognizable date formats
+        const parsed = new Date(dateString);
+
+        if (Number.isNaN(parsed.getTime())) {
+            return "";
+        }
+
+        return [
+            parsed.getFullYear(),
+            String(parsed.getMonth() + 1).padStart(2, "0"),
+            String(parsed.getDate()).padStart(2, "0")
+        ].join("-");
+    };
+
+    // Convert currency strings into numbers
+    const parseCSVAmount = (value) => {
+
+        if (value === undefined || value === null || value === "") {
+            return NaN;
+        }
+
+        let amount = String(value)
+            .trim()
+            .replace(/[$€£,\s]/g, "");
+
+        // Handle negative amounts represented as (100.00)
+        const negative = amount.startsWith("(") && amount.endsWith(")");
+
+        amount = amount.replace(/[()]/g, "");
+
+        const parsed = Number(amount);
+
+        if (!Number.isFinite(parsed)) {
+            return NaN;
+        }
+
+        return negative ? -Math.abs(parsed) : parsed;
+    };
+
     const handleCSVUpload = (e) => {
 
         const file = e.target.files[0];
 
-        if (!file) {
-            return;
-        }
+        if (!file) return;
 
         Papa.parse(file, {
+
             header: true,
             skipEmptyLines: true,
+            transformHeader: header => header.replace(/^\uFEFF/, "").trim(),
 
             complete: async (results) => {
 
-                const importedTransactions = [];
+                const headers = results.meta.fields || [];
 
-                results.data.forEach((row) => {
+                // Supported header variations
+                const dateColumn = findColumn(headers, [
+                    "date",
+                    "postingdate",
+                    "transactiondate",
+                    "transactiondatetime",
+                    "valuedate"
+                ]);
 
-                    const rawAmount = parseFloat(
-                        row.AMOUNT
+                const descriptionColumn = findColumn(headers, [
+                    "description",
+                    "memo",
+                    "details",
+                    "transactiondescription",
+                    "payee",
+                    "merchant",
+                    "name",
+                    "narrative"
+                ]);
+
+                const amountColumn = findColumn(headers, [
+                    "amount",
+                    "transactionamount",
+                    "total",
+                    "transactionvalue"
+                ]);
+
+                const checkColumn = findColumn(headers, [
+                    "check",
+                    "checknumber",
+                    "checkno",
+                    "checknum",
+                    "checknumber"
+                ]);
+
+                // Optional separate debit/credit columns
+                const debitColumn = findColumn(headers, [
+                    "debit",
+                    "withdrawal",
+                    "withdrawals",
+                    "moneyout"
+                ]);
+
+                const creditColumn = findColumn(headers, [
+                    "credit",
+                    "deposit",
+                    "deposits",
+                    "moneyin"
+                ]);
+
+                // Optional transaction type column
+                const typeColumn = findColumn(headers, [
+                    "type",
+                    "transactiontype",
+                    "debitcredit"
+                ]);
+
+                // Validate required columns
+                const missingColumns = [];
+
+                if (!dateColumn) missingColumns.push("DATE");
+                if (!descriptionColumn) missingColumns.push("DESCRIPTION");
+
+                if (!amountColumn && !debitColumn && !creditColumn) {
+                    missingColumns.push("AMOUNT");
+                }
+
+                if (missingColumns.length > 0) {
+
+                    alert(
+                        "Your CSV is missing required information:\n\n" +
+                        missingColumns.join(", ") +
+                        "\n\nPlease check your bank's CSV format."
                     );
 
-                    // Skip invalid rows
+                    return;
+                }
+
+                const importedTransactions = [];
+
+                let skippedRows = 0;
+
+                results.data.forEach(row => {
+
+                    // Parse date
+                    const transactionDate = parseCSVDate(
+                        row[dateColumn]
+                    );
+
+                    // Parse description
+                    const description = String(
+                        row[descriptionColumn] || ""
+                    ).trim();
+
+                    // Parse amount
+                    let rawAmount = 0;
+
+                    if (amountColumn) {
+
+                        rawAmount = parseCSVAmount(
+                            row[amountColumn]
+                        );
+
+                    } else {
+
+                        const debit = debitColumn
+                            ? parseCSVAmount(row[debitColumn])
+                            : 0;
+
+                        const credit = creditColumn
+                            ? parseCSVAmount(row[creditColumn])
+                            : 0;
+
+                        rawAmount = Number.isNaN(debit) ||
+                            Number.isNaN(credit)
+                            ? NaN
+                            : Math.abs(credit) - Math.abs(debit);
+                    }
+
+                    // Validate transaction
                     if (
-                        !row.DATE ||
-                        !row.DESCRIPTION ||
-                        Number.isNaN(rawAmount)
+                        !transactionDate ||
+                        !description ||
+                        !Number.isFinite(rawAmount) ||
+                        rawAmount === 0
                     ) {
+                        skippedRows++;
                         return;
                     }
 
-                    const [month, day, year] =
-                        row.DATE.trim().split("/");
+                    // Determine transaction type
+                    const bankType = typeColumn
+                        ? String(row[typeColumn] || "").toLowerCase().trim()
+                        : "";
 
-                    const transactionDate =
-                        `${year}-${month}-${day}`;
+                    let transactionType;
+
+                    if (rawAmount < 0) {
+
+                        transactionType = "Expense";
+
+                    } else if (
+                        /debit|withdrawal|purchase|expense|payment|outgoing/.test(bankType)
+                    ) {
+
+                        transactionType = "Expense";
+
+                    } else {
+
+                        transactionType = "Income";
+
+                    }
 
                     const transaction = {
 
-                        transaction_type:
-                            rawAmount >= 0
-                                ? "Income"
-                                : "Expense",
+                        transaction_type: transactionType,
 
-                        amount:
-                            Math.abs(rawAmount),
+                        amount: Math.abs(rawAmount),
 
-                        description:
-                            row.DESCRIPTION.trim(),
+                        description: description,
 
-                        payee:
-                            row.DESCRIPTION.trim(),
+                        payee: description,
 
                         category: "Other",
 
-                        transaction_date:
-                            transactionDate,
+                        transaction_date: transactionDate,
 
-                        check_number:
-                            row["CHECK #"]?.trim() || ""
+                        check_number: checkColumn
+                            ? String(row[checkColumn] || "").trim()
+                            : ""
+
                     };
 
-                    importedTransactions.push(
-                        transaction
-                    );
+                    importedTransactions.push(transaction);
+
                 });
 
                 if (importedTransactions.length === 0) {
@@ -300,6 +511,13 @@ function Transactions() {
                     alert(
                         "No valid transactions were found in the CSV."
                     );
+
+                    return;
+                }
+
+                if (accounts.length === 0) {
+
+                    alert("No account is available for importing transactions.");
 
                     return;
                 }
@@ -319,14 +537,12 @@ function Transactions() {
 
                             body: JSON.stringify({
                                 account_id: accounts[0].id,
-                                transactions:
-                                    importedTransactions
+                                transactions: importedTransactions
                             })
                         }
                     );
 
-                    const data =
-                        await response.json();
+                    const data = await response.json();
 
                     if (!response.ok) {
 
@@ -338,42 +554,38 @@ function Transactions() {
                         return;
                     }
 
-                    alert(
-                        `Successfully imported ${data.inserted} transactions.`
-                    );
-
-                    // Reload from SQL
                     await loadTransactions();
+
+                    alert(
+                        `Successfully imported ${data.inserted} transactions.` +
+                        (skippedRows > 0
+                            ? `\n${skippedRows} invalid rows were skipped.`
+                            : "")
+                    );
 
                 } catch (error) {
 
-                    console.error(
-                        "CSV upload failed:",
-                        error
-                    );
+                    console.error("CSV upload failed:", error);
 
-                    alert(
-                        "Could not connect to the server."
-                    );
+                    alert("Could not connect to the server.");
+
                 }
             },
 
             error: (error) => {
 
-                console.error(
-                    "CSV parsing error:",
-                    error
-                );
+                console.error("CSV parsing error:", error);
 
-                alert(
-                    "There was a problem reading the CSV."
-                );
+                alert("There was a problem reading the CSV.");
+
             }
+
         });
 
         // Allow the same file to be selected again
         e.target.value = "";
     };
+
 
     const formatDate = (date) => {
         if (!date) return "";
@@ -604,7 +816,7 @@ function Transactions() {
                                 <td className="date-slot">
                                     {formatDate(transaction.transaction_date)}
                                 </td>
-                                
+
                                 <td className="action-slot">
                                     <button
                                         className="delete-button"
