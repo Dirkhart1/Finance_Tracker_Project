@@ -119,6 +119,7 @@ function Categories() {
 
     }, []);
 
+
     // Convert transaction date to YYYY-MM-DD
     const getTransactionDate = (date) => {
 
@@ -126,10 +127,7 @@ function Categories() {
             return "";
         }
 
-        if (typeof date === "string") {
-            return date.slice(0, 10);
-        }
-
+        // Handle date strings
         const parsedDate = new Date(date);
 
         if (Number.isNaN(parsedDate.getTime())) {
@@ -147,8 +145,8 @@ function Categories() {
         ).padStart(2, "0");
 
         return `${year}-${month}-${day}`;
-
     };
+
 
     // Filter transactions by selected month
     const filteredTransactions = transactions.filter(transaction => {
@@ -358,20 +356,18 @@ function Categories() {
                 </div>
 
                 <button
-                    className={`category-reset-button ${
-                        selectedMonth === "" ? "active" : ""
-                    }`}
+                    className={`category-reset-button ${selectedMonth === "" ? "active" : ""
+                        }`}
                     onClick={() => setSelectedMonth("")}
                 >
                     All Time
                 </button>
 
                 <button
-                    className={`category-reset-button ${
-                        selectedMonth === new Date().toISOString().slice(0, 7)
+                    className={`category-reset-button ${selectedMonth === new Date().toISOString().slice(0, 7)
                             ? "active"
                             : ""
-                    }`}
+                        }`}
                     onClick={() => setSelectedMonth(
                         new Date().toISOString().slice(0, 7)
                     )}
@@ -416,9 +412,8 @@ function Categories() {
                         Net Savings
                     </div>
 
-                    <div className={`category-stat-value ${
-                        netTotal >= 0 ? "income" : "expense"
-                    }`}>
+                    <div className={`category-stat-value ${netTotal >= 0 ? "income" : "expense"
+                        }`}>
                         {formatMoney(netTotal)}
                     </div>
 
@@ -475,11 +470,10 @@ function Categories() {
 
                                 <div
                                     key={category}
-                                    className={`category-item ${
-                                        draggedCategory === category
+                                    className={`category-item ${draggedCategory === category
                                             ? "dragging"
                                             : ""
-                                    }`}
+                                        }`}
                                     draggable
                                     onDragStart={() => handleDragStart(category)}
                                     onDragOver={(e) => e.preventDefault()}

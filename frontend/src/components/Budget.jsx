@@ -33,14 +33,20 @@ function Budget() {
     // LOAD BUDGETS
     // =====================================
 
+
     const loadBudgets = async () => {
+
+        if (!month) {
+            setBudgets([]);
+            return;
+        }
 
         const [year, selectedMonth] = month.split("-");
 
         try {
 
             const response = await fetch(
-                `http://localhost:5000/api/budgets?month=${selectedMonth}&year=${year}`,
+                `http://localhost:5000/api/budgets?month=${Number(selectedMonth)}&year=${Number(year)}`,
                 {
                     credentials: "include"
                 }
@@ -49,20 +55,26 @@ function Budget() {
             const data = await response.json();
 
             if (!response.ok) {
-                console.error(data.message);
-                return;
+                throw new Error(
+                    data.message || "Failed to load budgets"
+                );
             }
 
-            setBudgets(data);
+            setBudgets(Array.isArray(data) ? data : []);
 
         } catch (error) {
+
             console.error("Failed to load budgets:", error);
+
+            setBudgets([]);
+
         }
     };
 
     useEffect(() => {
         loadBudgets();
     }, [month]);
+
 
     // =====================================
     // CALCULATIONS
