@@ -5,10 +5,10 @@ function Overview() {
 
     const [accounts, setAccounts] = useState([]);
     const [savings, setSavings] = useState([]);
-    const [month, setMonth] = useState("");
-    const [year, setYear] = useState("");
     const [saving_rates, setRate] = useState({});
     const [transactions, setTransactions] = useState([]);
+    const [month, setMonth] = useState((new Date().getMonth() + 1).toString());
+    const [year, setYear] = useState(new Date().getFullYear().toString());
 
     // Get current month and year
     const currentDate = new Date();
@@ -84,15 +84,19 @@ function Overview() {
         0
     );
 
-    // Filter transactions from the current month
+    // Use selected month and year, defaulting to current month/year
+    const selectedMonth = Number(month) || currentMonth;
+    const selectedYear = Number(year) || currentYear;
+
+    // Filter transactions based on selected month and year
     const currentMonthTransactions = transactions.filter(transaction => {
         const transactionDate = new Date(
             transaction.transaction_date
         );
 
         return (
-            transactionDate.getMonth() + 1 === currentMonth &&
-            transactionDate.getFullYear() === currentYear
+            transactionDate.getMonth() + 1 === selectedMonth &&
+            transactionDate.getFullYear() === selectedYear
         );
     });
 
@@ -202,12 +206,11 @@ function Overview() {
     // MONTHLY NET GAIN GRAPH
     // =========================================
 
-    // Automatically scale based on highest positive net gain
+    // Automatically scale based on the largest positive or negative net gain
     const maxGain = Math.max(
         1,
         ...Array.from({ length: 9 }, (_, index) =>
-            Math.max(
-                0,
+            Math.abs(
                 Number(saving_rates[`amount${index + 1}`]) || 0
             )
         )
@@ -388,7 +391,7 @@ function Overview() {
                     </div>
 
                     <div className="stat-meta">
-                        {currentDate.toLocaleString("en-US", {
+                        {new Date(selectedYear, selectedMonth - 1).toLocaleString("en-US", {
                             month: "long",
                             year: "numeric"
                         })}
@@ -410,7 +413,7 @@ function Overview() {
                     </div>
 
                     <div className="stat-meta">
-                        {currentDate.toLocaleString("en-US", {
+                        {new Date(selectedYear, selectedMonth - 1).toLocaleString("en-US", {
                             month: "long",
                             year: "numeric"
                         })}
@@ -432,10 +435,10 @@ function Overview() {
                     </div>
 
                     <div className="stat-meta">
-                        {savingsRate.toLocaleString("en-US", {
-                            minimumFractionDigits: 2,
-                            maximumFractionDigits: 2
-                        })}% savings rate
+                        {new Date(selectedYear, selectedMonth - 1).toLocaleString("en-US", {
+                            month: "long",
+                            year: "numeric"
+                        })}
                     </div>
 
                 </div>
@@ -564,13 +567,8 @@ function Overview() {
                                     <div
                                         className="bar-value"
                                         style={{
-                                            bottom: item.amount >= 0
-                                                ? `${item.height}%`
-                                                : "auto",
-
-                                            top: item.amount < 0
-                                                ? "100%"
-                                                : "auto"
+                                            bottom: `${item.height}%`,
+                                            top: "auto"
                                         }}
                                     >
                                         {formatCurrency(item.amount)}
@@ -588,10 +586,7 @@ function Overview() {
                                                     ? "#E97878"
                                                     : "#28AD88",
 
-                                            transform: item.amount < 0
-                                                ? "scaleY(-1)"
-                                                : "none",
-
+                                            transform: "none",
                                             transformOrigin: "bottom"
                                         }}
                                         title={
