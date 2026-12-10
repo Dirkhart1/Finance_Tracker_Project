@@ -11,7 +11,6 @@ app = Flask(__name__)
 app.secret_key = secrets.token_hex(32)
 
 CORS(app,
-
     supports_credentials=True,
     origins=[
             "http://localhost:5173",
@@ -39,14 +38,12 @@ def validate_password(password):
 
     if not re.search(r"[!@#$%^&*(),.?\":{}|<>]", password):
         return False
-
     return True
 
 @app.route("/login", methods=["POST"])
 
 def login():
     data = request.get_json()
-
     user = data.get("user")
     password = data.get("password")
 
@@ -62,8 +59,7 @@ def login():
             "message": "Server encountered an error"
         }), 401
     
-    #   Create an object called 'stmt' that has member functions that help
-    #   it to interact with the database.
+    #   Create an object called 'stmt' that has member functions that help it to interact with the database.
     stmt = connection.cursor()
     query = """
         SELECT username, password, id
@@ -71,19 +67,18 @@ def login():
         WHERE username = %s
         """
 
-    #   The member function 'execute()' provides an sql statement
-    #   to the database server and mysql executes it.
+    #   The member function 'execute()' provides an sql statement to the database server and mysql executes it.
     stmt.execute(query, (user,))
 
-    #   The member function 'fetchone()' fetches one row from the
-    #    results outputed from the execution of the previously sent sql statement.
+    #   The member function 'fetchone()' fetches one row from the results outputed from the execution of the previously sent sql statement.
     row = stmt.fetchone()
 
     #   Close stmt's connection to the sql server.
     stmt.close()
-    #   Sign out or close the connection to the sql server.
 
+    #   Sign out or close the connection to the sql server.
     connection.close()
+
     # User doesn't exist
     if row is None:
         return jsonify({
@@ -109,10 +104,8 @@ def login():
     }), 200
 
 @app.route("/register", methods=["POST"])
-
 def register():
     data = request.get_json()
-
     user = data.get("user")
     password = data.get("password")
 
@@ -140,6 +133,7 @@ def register():
         """
 
     stmt.execute(query, (user, password))
+
     # Get the auto-generated user ID
     user_id = stmt.lastrowid
 
@@ -156,7 +150,7 @@ def register():
     )
     connection.commit()
 
-
+    # Closes the cursor and connection to the database server.
     stmt.close()
     connection.close()
 
@@ -186,10 +180,8 @@ def logout():
         "message": "Logged out successfully"
     }), 200
 
-
 @app.route("/api/accounts")
 def get_accounts():
-
 
     if "id" not in session:
         return jsonify({
@@ -223,13 +215,16 @@ def get_accounts():
 @app.route("/api/savings")
 def get_savings():
     user_id = session["id"]
+
     connection = mysql.connector.connect(
         host = "db",
         port = "3306",
         database = "finance",
         user = "visitor",
         password = "12345")
+    
     stmt = connection.cursor(dictionary=True)
+    
     #   This SQL statement returns the amount of earnings ('earnings' column)
     # and expenses ('expenses' column) recieved, both belonging to a specific
     # user (by the expression 'A.user_id = %s').
@@ -239,19 +234,21 @@ def get_savings():
         T.amount else 0 end) as expenses from transactions as T left join
         accounts as A on T.account_id = A.id where A.user_id = %s;
         """
+    
     stmt.execute(query, (user_id,))
     savings = stmt.fetchall()
+
     stmt.close()
     connection.close()
+
     return jsonify(savings), 200
+
 @app.route("/api/bargraph", methods=["POST"])
 def BarGraph():
-
     if "id" not in session:
         return jsonify({"message": "Not logged in"}), 401
 
     data = request.get_json() or {}
-
     month = data.get("newMonth", data.get("month"))
     year = data.get("newYear", data.get("year"))
 
@@ -340,7 +337,6 @@ def BarGraph():
             )
 
             result = stmt.fetchone()
-
             net_gained = float(result["net_gained"] or 0)
 
             monthly_values.append({
@@ -360,7 +356,6 @@ def BarGraph():
 
         # Return monthly amounts and their corresponding labels.
         for i, item in enumerate(monthly_values, start=1):
-
             saving_rates[f"amount{i}"] = item["amount"]
             saving_rates[f"mon{i}"] = item["month"]
             saving_rates[f"year{i}"] = item["year"]
@@ -370,7 +365,6 @@ def BarGraph():
         return jsonify(saving_rates), 200
 
     except Exception as error:
-
         print("Bar graph error:", error)
 
         return jsonify({
@@ -382,9 +376,7 @@ def BarGraph():
         connection.close()
 
 # Transactions tab
-
 @app.route("/api/transactions", methods=["GET"])
-
 def get_transactions():
 
     # Make sure user is logged in
@@ -409,7 +401,6 @@ def get_transactions():
     stmt = connection.cursor(dictionary=True)
 
     if account_id:
-
         query = """
             SELECT
                 t.id,
@@ -433,7 +424,6 @@ def get_transactions():
         stmt.execute(query, (user_id, account_id))
 
     else:
-
         query = """
             SELECT
                 t.id,
@@ -452,7 +442,6 @@ def get_transactions():
             WHERE a.user_id = %s
             ORDER BY t.transaction_date DESC, t.id DESC
         """
-
         stmt.execute(query, (user_id,))
 
     transactions = stmt.fetchall()
@@ -472,7 +461,6 @@ def add_transaction():
         }), 401
 
     data = request.get_json()
-
     account_id = data.get("account_id")
     transaction_type = data.get("transaction_type")
     amount = data.get("amount")
@@ -514,9 +502,7 @@ def add_transaction():
     stmt = connection.cursor()
 
     try:
-
-        # Make sure this account belongs to the
-        # currently logged-in user.
+        # Make sure this account belongs to the currently logged-in user.
         query = """
             SELECT id
             FROM accounts
@@ -571,9 +557,7 @@ def add_transaction():
         }), 201
 
     except Exception as error:
-
         connection.rollback()
-
         print("Transaction error:", error)
 
         return jsonify({
@@ -581,14 +565,11 @@ def add_transaction():
         }), 500
     
     finally:
-
         stmt.close()
         connection.close()
 
-
 @app.route("/api/transactions/<int:transaction_id>", methods=["DELETE"])
 def delete_transaction(transaction_id):
-
     if "id" not in session:
         return jsonify({
             "message": "Not logged in"
@@ -607,7 +588,6 @@ def delete_transaction(transaction_id):
     stmt = connection.cursor()
 
     try:
-
         query = """
             DELETE t
             FROM transactions t
@@ -631,9 +611,7 @@ def delete_transaction(transaction_id):
         }), 200
 
     except Exception as error:
-
         connection.rollback()
-
         print("Delete transaction error:", error)
 
         return jsonify({
@@ -642,13 +620,11 @@ def delete_transaction(transaction_id):
         }), 500
 
     finally:
-
         stmt.close()
         connection.close()
 
 @app.route("/api/transactions/import", methods=["POST"])
 def import_transactions():
-
     # Make sure user is logged in
     if "id" not in session:
         return jsonify({
@@ -656,7 +632,6 @@ def import_transactions():
         }), 401
 
     data = request.get_json()
-
     transactions = data.get("transactions")
     account_id = data.get("account_id")
 
@@ -683,7 +658,6 @@ def import_transactions():
     stmt = connection.cursor()
 
     try:
-
         # Make sure the account belongs to this user
         query = """
             SELECT id
@@ -723,7 +697,6 @@ def import_transactions():
         inserted = 0
 
         for transaction in transactions:
-
             stmt.execute(
                 query,
                 (
@@ -747,9 +720,7 @@ def import_transactions():
         }), 201
 
     except Exception as error:
-
         connection.rollback()
-
         print("CSV import error:", error)
 
         return jsonify({
@@ -757,14 +728,10 @@ def import_transactions():
         }), 500
 
     finally:
-
         stmt.close()
         connection.close()
 
-# =========================================
-# BUDGET ROUTES
-# =========================================
-
+# Budget tab API endpoints
 @app.route("/api/budgets", methods=["GET"])
 def get_budgets():
 
@@ -772,7 +739,6 @@ def get_budgets():
         return jsonify({"message": "Not logged in"}), 401
 
     user_id = session["id"]
-
     month = request.args.get("month")
     year = request.args.get("year")
 
@@ -833,9 +799,7 @@ def get_budgets():
         """
 
         stmt.execute(query, (user_id, month, year))
-
         budgets = stmt.fetchall()
-
         return jsonify(budgets), 200
 
     except Exception as error:
@@ -849,15 +813,12 @@ def get_budgets():
         stmt.close()
         connection.close()
 
-
 @app.route("/api/budgets", methods=["POST"])
 def save_budget():
-
     if "id" not in session:
         return jsonify({"message": "Not logged in"}), 401
 
     data = request.get_json() or {}
-
     category = data.get("category")
     budget_limit = data.get("budget_limit")
     month = data.get("budget_month")
@@ -935,7 +896,6 @@ def save_budget():
 
     except Exception as error:
         connection.rollback()
-
         print("Budget save error:", error)
 
         return jsonify({
@@ -945,7 +905,6 @@ def save_budget():
     finally:
         stmt.close()
         connection.close()
-
 
 @app.route("/api/budgets/<int:budget_id>", methods=["DELETE"])
 def delete_budget(budget_id):
@@ -971,7 +930,6 @@ def delete_budget(budget_id):
         """
 
         stmt.execute(query, (budget_id, session["id"]))
-
         connection.commit()
 
         if stmt.rowcount == 0:
@@ -985,7 +943,6 @@ def delete_budget(budget_id):
 
     except Exception as error:
         connection.rollback()
-
         print("Budget deletion error:", error)
 
         return jsonify({
@@ -995,8 +952,6 @@ def delete_budget(budget_id):
     finally:
         stmt.close()
         connection.close()
-
-
 
 if __name__ == "__main__":
     app.run(debug=True, 

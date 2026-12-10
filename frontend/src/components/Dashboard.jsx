@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { useNavigate } from "react-router-dom";
-
 import './style/dashboard.css'
 
 import Overview from './Overview'
@@ -8,11 +7,8 @@ import Transactions from './Transactions'
 import Budget from './Budget'
 import Categories from './Categories'
 
-
 function Dashboard() {
-
   const [activeTab, setActiveTab] = useState("overview");
-  
   const tabs = [
     {
       id: 'overview',
@@ -33,7 +29,6 @@ function Dashboard() {
   ]
 
   const activeTabLabel = tabs.find((tab) => tab.id === activeTab)?.label || 'Overview';
-
   const navigate = useNavigate();
 
   const handleLogout = async () => {
@@ -56,9 +51,7 @@ function Dashboard() {
     <div className="app">
 
       {/* Sidebar */}
-
       <aside className="sidebar">
-
         <div className="brand">
           <div className="brand-icon">$</div>
           <span className="brand-name">Finance Tracker</span>
@@ -87,34 +80,24 @@ function Dashboard() {
             Log Out
           </button>
         </div>
-
       </aside>
 
-
       {/* Topbar */}
-
       <header className="topbar">
-
         <div className="page-title">
           {activeTabLabel}
         </div>
-
       </header>
 
-
       {/* Main */}
-
       <main className="main">
         <div className="content">
           {activeTab === 'overview' && <Overview />}
           {activeTab === 'transactions' && <Transactions />}
           {activeTab === 'budget' && <Budget />}
           {activeTab === 'categories' && <Categories />}
-
         </div>
-
       </main>
-
     </div>
   )
 }

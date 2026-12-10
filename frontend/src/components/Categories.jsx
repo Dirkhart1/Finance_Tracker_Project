@@ -3,7 +3,6 @@ import { useEffect, useState } from "react";
 import "./style/categories.css";
 
 function Categories() {
-
     const defaultCategories = [
         "Housing",
         "Groceries",
@@ -29,17 +28,13 @@ function Categories() {
 
     // Load saved category order
     useEffect(() => {
-
         const savedOrder = localStorage.getItem("categoryOrder");
 
         if (savedOrder) {
 
             try {
-
                 const parsedOrder = JSON.parse(savedOrder);
-
                 if (Array.isArray(parsedOrder)) {
-
                     setCategoryOrder([
                         ...parsedOrder.filter(
                             category => defaultCategories.includes(category)
@@ -50,37 +45,27 @@ function Categories() {
                     ]);
 
                 }
-
             } catch (error) {
-
                 console.error(
                     "Could not load category order:",
                     error
                 );
-
             }
-
         }
-
     }, []);
 
     // Save category order
     useEffect(() => {
-
         localStorage.setItem(
             "categoryOrder",
             JSON.stringify(categoryOrder)
         );
-
     }, [categoryOrder]);
 
     // Fetch transactions from Flask
     useEffect(() => {
-
         const loadTransactions = async () => {
-
             try {
-
                 const response = await fetch(
                     "http://localhost:5000/api/transactions",
                     {
@@ -95,34 +80,22 @@ function Categories() {
                     throw new Error(
                         data.message || "Failed to load transactions"
                     );
-
                 }
-
                 setTransactions(data);
-
             } catch (error) {
-
                 console.error(
                     "Failed to load transactions:",
                     error
                 );
-
             } finally {
-
                 setLoading(false);
-
             }
-
         };
-
         loadTransactions();
-
     }, []);
-
 
     // Convert transaction date to YYYY-MM-DD
     const getTransactionDate = (date) => {
-
         if (!date) {
             return "";
         }
@@ -135,7 +108,6 @@ function Categories() {
         }
 
         const year = parsedDate.getFullYear();
-
         const month = String(
             parsedDate.getMonth() + 1
         ).padStart(2, "0");
@@ -146,7 +118,6 @@ function Categories() {
 
         return `${year}-${month}-${day}`;
     };
-
 
     // Filter transactions by selected month
     const filteredTransactions = transactions.filter(transaction => {
@@ -165,39 +136,27 @@ function Categories() {
         }
 
         const transactionMonth = transactionDate.slice(0, 7);
-
         return transactionMonth === selectedMonth;
-
     });
 
     // Calculate category totals
     const categoryTotals = {};
-
     filteredTransactions.forEach(transaction => {
-
         const category = transaction.category || "Other";
-
         const amount = Number(transaction.amount) || 0;
 
         if (!categoryTotals[category]) {
-
             categoryTotals[category] = {
                 income: 0,
                 expenses: 0
             };
-
         }
 
         if (transaction.transaction_type === "Income") {
-
             categoryTotals[category].income += amount;
-
         } else if (transaction.transaction_type === "Expense") {
-
             categoryTotals[category].expenses += amount;
-
         }
-
     });
 
     // Include standard and custom categories
@@ -210,23 +169,17 @@ function Categories() {
 
     // Sort from highest expenses to lowest expenses
     const sortedCategories = [...allCategories].sort((a, b) => {
-
         const amountA = categoryTotals[a]?.expenses || 0;
-
         const amountB = categoryTotals[b]?.expenses || 0;
-
         return amountB - amountA;
-
     });
 
     // Calculate total income
     const totalIncome = filteredTransactions.reduce(
         (total, transaction) => {
-
             return transaction.transaction_type === "Income"
                 ? total + (Number(transaction.amount) || 0)
                 : total;
-
         },
         0
     );
@@ -234,11 +187,9 @@ function Categories() {
     // Calculate total expenses
     const totalExpenses = filteredTransactions.reduce(
         (total, transaction) => {
-
             return transaction.transaction_type === "Expense"
                 ? total + (Number(transaction.amount) || 0)
                 : total;
-
         },
         0
     );
@@ -248,28 +199,22 @@ function Categories() {
 
     // Currency formatting
     const formatMoney = (amount) => {
-
         return Number(amount).toLocaleString("en-US", {
             style: "currency",
             currency: "USD"
         });
-
     };
 
     // Calculate spending percentage
     const getPercentage = (amount) => {
-
         if (totalExpenses === 0) {
             return 0;
         }
-
         return (amount / totalExpenses) * 100;
-
     };
 
     // Move categories manually
     const moveCategory = (from, to) => {
-
         if (
             to < 0 ||
             to >= sortedCategories.length ||
@@ -277,71 +222,48 @@ function Categories() {
         ) {
             return;
         }
-
         const updatedOrder = [...sortedCategories];
-
         const [movedCategory] = updatedOrder.splice(from, 1);
-
         updatedOrder.splice(to, 0, movedCategory);
-
         setCategoryOrder(updatedOrder);
-
     };
 
     // Drag and drop handlers
     const handleDragStart = (category) => {
-
         setDraggedCategory(category);
 
     };
-
     const handleDrop = (targetCategory) => {
-
         if (
             !draggedCategory ||
             draggedCategory === targetCategory
         ) {
             return;
         }
-
         const updatedOrder = [...sortedCategories];
-
         const fromIndex = updatedOrder.indexOf(draggedCategory);
-
         const toIndex = updatedOrder.indexOf(targetCategory);
-
         const [movedCategory] = updatedOrder.splice(fromIndex, 1);
-
         updatedOrder.splice(toIndex, 0, movedCategory);
-
         setCategoryOrder(updatedOrder);
-
         setDraggedCategory(null);
-
     };
 
     return (
-
         <div className="categories-page">
 
             {/* Heading */}
 
             <div className="heading">
-
                 <h1>Categories</h1>
-
                 <p>
                     Track and organize your finances by category.
                 </p>
-
             </div>
 
             {/* Month Filter */}
-
             <div className="categories-toolbar">
-
                 <div>
-
                     <label htmlFor="category-month">
                         View Period
                     </label>
@@ -352,7 +274,6 @@ function Categories() {
                         value={selectedMonth}
                         onChange={(e) => setSelectedMonth(e.target.value)}
                     />
-
                 </div>
 
                 <button
@@ -374,16 +295,11 @@ function Categories() {
                 >
                     Current Month
                 </button>
-
             </div>
 
-
             {/* Financial Summary */}
-
             <section className="category-stats">
-
                 <div className="card category-stat-card">
-
                     <div className="category-stat-label">
                         Total Income
                     </div>
@@ -391,11 +307,9 @@ function Categories() {
                     <div className="category-stat-value income">
                         {formatMoney(totalIncome)}
                     </div>
-
                 </div>
 
                 <div className="card category-stat-card">
-
                     <div className="category-stat-label">
                         Total Expenses
                     </div>
@@ -403,11 +317,9 @@ function Categories() {
                     <div className="category-stat-value expense">
                         {formatMoney(totalExpenses)}
                     </div>
-
                 </div>
 
                 <div className="card category-stat-card">
-
                     <div className="category-stat-label">
                         Net Savings
                     </div>
@@ -416,58 +328,41 @@ function Categories() {
                         }`}>
                         {formatMoney(netTotal)}
                     </div>
-
                 </div>
-
             </section>
 
 
             {/* Categories */}
-
             <section className="card categories-panel">
-
                 <div className="categories-header">
-
                     <div>
-
                         <h2>Category Breakdown</h2>
 
                         <p>
                             Sorted by highest to lowest spending.
                         </p>
-
                     </div>
 
                     <span className="category-count">
                         {sortedCategories.length} Categories
                     </span>
-
                 </div>
 
-
                 {loading ? (
-
                     <p className="category-empty">
                         Loading transactions...
                     </p>
-
                 ) : (
-
                     <div className="category-list">
-
                         {sortedCategories.map((category, index) => {
-
                             const totals = categoryTotals[category] || {
                                 income: 0,
                                 expenses: 0
                             };
-
                             const percentage = getPercentage(
                                 totals.expenses
                             );
-
                             return (
-
                                 <div
                                     key={category}
                                     className={`category-item ${draggedCategory === category
@@ -480,13 +375,9 @@ function Categories() {
                                     onDrop={() => handleDrop(category)}
                                     onDragEnd={() => setDraggedCategory(null)}
                                 >
-
                                     {/* Category Information */}
-
                                     <div className="category-top-row">
-
                                         <div className="category-title">
-
                                             <span className="drag-handle">
                                                 ⠿
                                             </span>
@@ -496,11 +387,9 @@ function Categories() {
                                             </span>
 
                                             <h3>{category}</h3>
-
                                         </div>
 
                                         <div className="category-controls">
-
                                             <button
                                                 title="Move up"
                                                 disabled={index === 0}
@@ -511,7 +400,6 @@ function Categories() {
                                             >
                                                 ↑
                                             </button>
-
                                             <button
                                                 title="Move down"
                                                 disabled={
@@ -524,18 +412,12 @@ function Categories() {
                                             >
                                                 ↓
                                             </button>
-
                                         </div>
-
                                     </div>
 
-
                                     {/* Category Amounts */}
-
                                     <div className="category-financials">
-
                                         <div>
-
                                             <span className="category-detail-label">
                                                 Income
                                             </span>
@@ -543,11 +425,9 @@ function Categories() {
                                             <span className="income">
                                                 {formatMoney(totals.income)}
                                             </span>
-
                                         </div>
 
                                         <div>
-
                                             <span className="category-detail-label">
                                                 Expenses
                                             </span>
@@ -555,11 +435,9 @@ function Categories() {
                                             <span className="expense">
                                                 {formatMoney(totals.expenses)}
                                             </span>
-
                                         </div>
 
                                         <div>
-
                                             <span className="category-detail-label">
                                                 Net
                                             </span>
@@ -573,18 +451,12 @@ function Categories() {
                                                     totals.income - totals.expenses
                                                 )}
                                             </span>
-
                                         </div>
-
                                     </div>
 
-
                                     {/* Spending Progress */}
-
                                     <div className="category-progress-section">
-
                                         <div className="category-progress-info">
-
                                             <span>
                                                 Spending Distribution
                                             </span>
@@ -592,38 +464,25 @@ function Categories() {
                                             <span>
                                                 {percentage.toFixed(1)}%
                                             </span>
-
                                         </div>
 
                                         <div className="category-progress-bar">
-
                                             <div
                                                 className="category-progress-fill"
                                                 style={{
                                                     width: `${percentage}%`
                                                 }}
                                             ></div>
-
                                         </div>
-
                                     </div>
-
                                 </div>
-
                             );
-
                         })}
-
                     </div>
-
                 )}
-
             </section>
-
         </div>
-
     );
-
 }
 
 export default Categories;

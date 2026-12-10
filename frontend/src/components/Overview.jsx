@@ -2,7 +2,6 @@
 import { useEffect, useState } from 'react';
 
 function Overview() {
-
     const [accounts, setAccounts] = useState([]);
     const [savings, setSavings] = useState([]);
     const [saving_rates, setRate] = useState({});
@@ -24,7 +23,6 @@ function Overview() {
                 if (!response.ok) {
                     throw new Error(`HTTP error: ${response.status}`);
                 }
-
                 return response.json();
             })
             .then(data => {
@@ -45,7 +43,6 @@ function Overview() {
                 if (!response.ok) {
                     throw new Error(`HTTP error: ${response.status}`);
                 }
-
                 return response.json();
             })
             .then(data => {
@@ -66,7 +63,6 @@ function Overview() {
                 if (!response.ok) {
                     throw new Error(`HTTP error: ${response.status}`);
                 }
-
                 return response.json();
             })
             .then(data => {
@@ -109,7 +105,6 @@ function Overview() {
             ) {
                 return total + Number(transaction.amount);
             }
-
             return total;
         },
         0
@@ -121,7 +116,6 @@ function Overview() {
             if (transaction.transaction_type === "Income") {
                 return total + Number(transaction.amount);
             }
-
             return total;
         },
         0
@@ -191,7 +185,6 @@ function Overview() {
         }).join(", ")})`
         : "#DDE5E0";
 
-
     // Format currency
     const formatCurrency = (amount) =>
         Number(amount).toLocaleString("en-US", {
@@ -201,11 +194,7 @@ function Overview() {
             maximumFractionDigits: 2
         });
 
-
-    // =========================================
-    // MONTHLY NET GAIN GRAPH
-    // =========================================
-
+    // Monthly net gain calculation
     // Automatically scale based on the largest positive or negative net gain
     const maxGain = Math.max(
         1,
@@ -218,7 +207,6 @@ function Overview() {
 
     // Calculate monthly bar heights
     const monthlyGains = Array.from({ length: 9 }, (_, index) => {
-
         const amount =
             Number(saving_rates[`amount${index + 1}`]) || 0;
 
@@ -231,11 +219,9 @@ function Overview() {
         };
     });
 
-
     // Submit selected month and year
     const handleManual = async (e) => {
         e.preventDefault();
-
         try {
             const res = await fetch('/api/bargraph', {
                 method: "POST",
@@ -255,20 +241,16 @@ function Overview() {
                 alert(data.message);
                 return;
             }
-
             setRate(data);
-
         } catch (error) {
             console.error("request error:", error);
             alert("Could not connect to server");
         }
     };
 
-
     // Move graph one month backward
     const handleLeftArrow = async (e) => {
         e.preventDefault();
-
         if (typeof saving_rates.amount5 === "undefined") {
             alert("Enter the month and year, then click 'Submit'.");
             return;
@@ -282,7 +264,6 @@ function Overview() {
 
         const newMonth = Number(month) - 1 + prevYear;
         const newYear = Number(year) - (prevYear === 12 ? 1 : 0);
-
         setMonth(newMonth.toString());
         setYear(newYear.toString());
 
@@ -313,7 +294,6 @@ function Overview() {
             alert("Could not connect to server");
         }
     };
-
 
     // Move graph one month forward
     const handleRightArrow = async (e) => {
@@ -332,7 +312,6 @@ function Overview() {
 
         const newMonth = Number(month) + 1 - nextYear;
         const newYear = Number(year) + (nextYear === 12 ? 1 : 0);
-
         setMonth(newMonth.toString());
         setYear(newYear.toString());
 
@@ -355,19 +334,15 @@ function Overview() {
                 alert(data.message);
                 return;
             }
-
             setRate(data);
-
         } catch (error) {
             console.error("request error:", error);
             alert("Could not connect to server");
         }
     };
 
-
     return (
         <>
-
             <div className="heading">
                 <h1>Financial Overview</h1>
                 <p>Financial snapshot</p>
@@ -381,7 +356,6 @@ function Overview() {
                 {/* Total Income */}
 
                 <div className="card stat-card">
-
                     <div className="stat-label">
                         Total Income
                     </div>
@@ -396,14 +370,10 @@ function Overview() {
                             year: "numeric"
                         })}
                     </div>
-
                 </div>
 
-
                 {/* Total Expenses */}
-
                 <div className="card stat-card">
-
                     <div className="stat-label">
                         Total Expenses
                     </div>
@@ -418,14 +388,10 @@ function Overview() {
                             year: "numeric"
                         })}
                     </div>
-
                 </div>
 
-
                 {/* Net Savings */}
-
                 <div className="card stat-card">
-
                     <div className="stat-label">
                         Net Savings
                     </div>
@@ -440,25 +406,16 @@ function Overview() {
                             year: "numeric"
                         })}
                     </div>
-
                 </div>
-
             </section>
 
-
             {/* DASHBOARD CONTENT */}
-
             <section className="dashboard-grid">
 
-
                 {/* MONTHLY NET GAIN GRAPH */}
-
                 <div className="card panel">
-
                     <div className="panel-header">
-
                         <div>
-
                             <h2 className="panel-title">
                                 Monthly Net Gains ($)
                             </h2>
@@ -466,14 +423,10 @@ function Overview() {
                             <div className="panel-subtitle">
                                 Income minus expenses and payments
                             </div>
-
                         </div>
 
-
                         <div className="topTextBar">
-
                             Year:
-
                             <input
                                 type="number"
                                 id="year"
@@ -485,7 +438,6 @@ function Overview() {
                             />
 
                             Month:
-
                             <input
                                 type="number"
                                 id="month"
@@ -495,9 +447,7 @@ function Overview() {
                                 max="12"
                                 onChange={(e) => setMonth(e.target.value)}
                             />
-
                         </div>
-
 
                         <button
                             type="button"
@@ -508,7 +458,6 @@ function Overview() {
                             Submit
                         </button>
 
-
                         <button
                             className="arrow-button"
                             type="button"
@@ -517,7 +466,6 @@ function Overview() {
                             🡄
                         </button>
 
-
                         <button
                             className="arrow-button"
                             type="button"
@@ -525,38 +473,25 @@ function Overview() {
                         >
                             🡆
                         </button>
-
                     </div>
 
-
                     {/* GRAPH */}
-
                     <div className="chart">
 
                         {/* Y-axis labels */}
-
                         <div className="chart-grid">
-
                             {[100, 75, 50, 25, 0].map(percentage => (
-
                                 <div
                                     className="chart-line"
                                     key={percentage}
                                 >
-
                                 </div>
-
                             ))}
-
                         </div>
 
-
                         {/* Monthly bars */}
-
                         <div className="bars">
-
                             {monthlyGains.map((item, index) => (
-
                                 <div
                                     className="bar-container"
                                     key={index}
@@ -593,48 +528,29 @@ function Overview() {
                                             `Net gained: ${formatCurrency(item.amount)}`
                                         }
                                     />
-
                                 </div>
-
                             ))}
-
                         </div>
-
                     </div>
 
-
                     {/* MONTH LABELS */}
-
                     <div className="chart-labels">
-
                         {monthlyGains.map((item, index) => (
-
                             <span key={index}>
-
                                 {item.month || ""}
 
                                 <br />
 
                                 {item.year || ""}
-
                             </span>
-
                         ))}
-
                     </div>
-
                 </div>
 
-
-
                 {/* SPENDING BREAKDOWN */}
-
                 <div className="card panel">
-
                     <div className="panel-header">
-
                         <div>
-
                             <h2 className="panel-title">
                                 Spending Breakdown
                             </h2>
@@ -642,17 +558,12 @@ function Overview() {
                             <div className="panel-subtitle">
                                 All Transactions
                             </div>
-
                         </div>
-
                     </div>
-
 
                     <div className="breakdown">
 
-
                         {/* DYNAMIC DONUT CHART */}
-
                         <div
                             className="donut"
                             style={{
@@ -660,60 +571,37 @@ function Overview() {
                             }}
                         />
 
-
                         {/* CATEGORY LEGEND */}
-
                         <div className="breakdown-list">
-
                             {spendingBreakdown.length > 0 ? (
-
                                 spendingBreakdown.map((item) => (
-
                                     <div
                                         className="breakdown-item"
                                         key={item.category}
                                     >
-
                                         <div className="breakdown-name">
-
                                             <span
                                                 className="dot"
                                                 style={{
                                                     backgroundColor: item.color
                                                 }}
                                             />
-
                                             {item.category}
-
                                         </div>
-
-
                                         <span className="breakdown-value">
-
                                             {formatCurrency(item.amount)}
-
                                         </span>
-
                                     </div>
-
                                 ))
-
                             ) : (
-
                                 <div className="breakdown-item">
                                     No expenses recorded.
                                 </div>
-
                             )}
-
                         </div>
-
                     </div>
-
                 </div>
-
             </section>
-
         </>
     );
 }

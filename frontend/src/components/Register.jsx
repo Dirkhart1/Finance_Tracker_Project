@@ -3,15 +3,12 @@ import { Link, useNavigate } from 'react-router-dom';
 import './style/login.css';
 
 function Register() {
-
     const [user, setUser] = useState("");
     const [password, setPassword] = useState("");
-
     const navigate = useNavigate();
 
     const handleSignUp = async (e) => {
         e.preventDefault();
-
         try {
             const res = await fetch(`/register`, {
                 method: "POST",
@@ -27,28 +24,20 @@ function Register() {
             const data = await res.json();
 
             if (res.ok) {
-
                 // Sign Up successful
                 navigate("/");
                 alert(data.message || "Account created");
-
-
             } else {
-
                 // Sign Up failed
                 alert(data.message || "Sign Up Error");
-
             }
-
         } catch (error) {
             console.error("Login error:", error);
             alert("Could not connect to server");
         }
     };
 
-
     return (
-
         <div className="login_page">
             <form
                 onSubmit={handleSignUp}

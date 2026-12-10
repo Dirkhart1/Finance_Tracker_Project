@@ -3,16 +3,13 @@ import "./style/budget.css";
 import { useEffect, useState } from "react";
 
 function Budget() {
-
     const today = new Date();
-
     const [month, setMonth] = useState(
         `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}`
     );
 
     const [budgets, setBudgets] = useState([]);
     const [showForm, setShowForm] = useState(false);
-
     const [formData, setFormData] = useState({
         category: "Housing",
         budget_limit: ""
@@ -29,29 +26,20 @@ function Budget() {
         "Other"
     ];
 
-    // =====================================
-    // LOAD BUDGETS
-    // =====================================
-
-
     const loadBudgets = async () => {
-
         if (!month) {
             setBudgets([]);
             return;
         }
 
         const [year, selectedMonth] = month.split("-");
-
         try {
-
             const response = await fetch(
                 `http://localhost:5000/api/budgets?month=${Number(selectedMonth)}&year=${Number(year)}`,
                 {
                     credentials: "include"
                 }
             );
-
             const data = await response.json();
 
             if (!response.ok) {
@@ -59,26 +47,16 @@ function Budget() {
                     data.message || "Failed to load budgets"
                 );
             }
-
             setBudgets(Array.isArray(data) ? data : []);
-
         } catch (error) {
-
             console.error("Failed to load budgets:", error);
-
             setBudgets([]);
-
         }
     };
 
     useEffect(() => {
         loadBudgets();
     }, [month]);
-
-
-    // =====================================
-    // CALCULATIONS
-    // =====================================
 
     const totalBudget = budgets.reduce(
         (total, budget) => total + Number(budget.budget_limit),
@@ -91,7 +69,6 @@ function Budget() {
     );
 
     const remaining = totalBudget - totalSpent;
-
     const usage = totalBudget > 0
         ? (totalSpent / totalBudget) * 100
         : 0;
@@ -103,14 +80,9 @@ function Budget() {
         }).format(amount);
     };
 
-    // =====================================
-    // FORM HANDLING
-    // =====================================
-
+    // handles form input changes
     const handleChange = (e) => {
-
         const { name, value } = e.target;
-
         setFormData(prev => ({
             ...prev,
             [name]: value
@@ -118,24 +90,17 @@ function Budget() {
     };
 
     const handleSaveBudget = async (e) => {
-
         e.preventDefault();
-
         const [year, selectedMonth] = month.split("-");
-
         try {
-
             const response = await fetch(
                 "http://localhost:5000/api/budgets",
                 {
                     method: "POST",
-
                     credentials: "include",
-
                     headers: {
                         "Content-Type": "application/json"
                     },
-
                     body: JSON.stringify({
                         category: formData.category,
                         budget_limit: Number(formData.budget_limit),
@@ -158,29 +123,18 @@ function Budget() {
             });
 
             setShowForm(false);
-
             await loadBudgets();
-
         } catch (error) {
-
             console.error("Budget save error:", error);
-
             alert("Could not connect to the server.");
         }
     };
 
-    // =====================================
-    // DELETE BUDGET
-    // =====================================
-
     const handleDeleteBudget = async (id) => {
-
         if (!window.confirm("Delete this budget?")) {
             return;
         }
-
         try {
-
             const response = await fetch(
                 `http://localhost:5000/api/budgets/${id}`,
                 {
@@ -195,33 +149,22 @@ function Budget() {
                 alert(data.message || "Failed to delete budget.");
                 return;
             }
-
             await loadBudgets();
-
         } catch (error) {
-
             console.error("Budget deletion error:", error);
-
             alert("Could not connect to the server.");
         }
     };
 
-    // =====================================
-    // RENDER
-    // =====================================
-
     return (
         <div className="budget-page">
-
             <div className="heading">
                 <h1>Budget</h1>
                 <p>Manage your spending and stay on track.</p>
             </div>
 
             {/* Month Selection */}
-
             <div className="budget-toolbar">
-
                 <input
                     type="month"
                     value={month}
@@ -235,13 +178,10 @@ function Budget() {
                 >
                     {showForm ? "Cancel" : "+ Add Budget"}
                 </button>
-
             </div>
 
             {/* Summary Cards */}
-
             <div className="budget-summary">
-
                 <div className="budget-summary-card">
                     <p>Total Budget</p>
                     <h2>{formatMoney(totalBudget)}</h2>
@@ -258,13 +198,10 @@ function Budget() {
                         {formatMoney(remaining)}
                     </h2>
                 </div>
-
             </div>
 
             {/* Overall Progress */}
-
             <div className="overall-budget">
-
                 <div className="budget-card-header">
                     <div>
                         <h3>Overall Budget Usage</h3>
@@ -293,18 +230,13 @@ function Budget() {
             </div>
 
             {/* Add Budget Form */}
-
             {showForm && (
-
                 <form
                     className="budget-form"
                     onSubmit={handleSaveBudget}
                 >
-
                     <h3>Create a Budget</h3>
-
                     <div className="budget-form-group">
-
                         <label>Category</label>
 
                         <select
@@ -318,11 +250,9 @@ function Budget() {
                                 </option>
                             ))}
                         </select>
-
                     </div>
 
                     <div className="budget-form-group">
-
                         <label>Monthly Spending Limit</label>
 
                         <input
@@ -335,7 +265,6 @@ function Budget() {
                             step="0.01"
                             required
                         />
-
                     </div>
 
                     <button
@@ -344,22 +273,17 @@ function Budget() {
                     >
                         Save Budget
                     </button>
-
                 </form>
-
             )}
 
             {/* Category Budgets */}
-
             <div className="budget-section">
-
                 <div className="budget-section-header">
                     <h2>Category Budgets</h2>
                     <span>{budgets.length} Categories</span>
                 </div>
 
                 {budgets.length === 0 ? (
-
                     <div className="empty-budget">
                         <h3>No budgets yet</h3>
                         <p>
@@ -367,34 +291,25 @@ function Budget() {
                             your monthly expenses.
                         </p>
                     </div>
-
                 ) : (
-
                     <div className="budget-list">
-
                         {budgets.map(budget => {
 
                             const limit = Number(budget.budget_limit);
                             const spent = Number(budget.spent);
-
                             const percentage = limit > 0
                                 ? (spent / limit) * 100
                                 : 0;
 
                             const exceeded = spent > limit;
-
                             return (
-
                                 <div
                                     className="budget-category-card"
                                     key={budget.id}
                                 >
-
                                     <div className="budget-category-header">
-
                                         <div>
                                             <h3>{budget.category}</h3>
-
                                             <p>
                                                 {formatMoney(spent)} of{" "}
                                                 {formatMoney(limit)}
@@ -408,11 +323,9 @@ function Budget() {
                                         >
                                             &times;
                                         </button>
-
                                     </div>
 
                                     <div className="budget-progress">
-
                                         <div
                                             className={`budget-progress-fill ${exceeded ? "danger" : ""
                                                 }`}
@@ -420,11 +333,8 @@ function Budget() {
                                                 width: `${Math.min(percentage, 100)}%`
                                             }}
                                         />
-
                                     </div>
-
                                     <div className="budget-category-footer">
-
                                         <span className={exceeded ? "over-budget" : ""}>
                                             {percentage.toFixed(1)}% used
                                         </span>
@@ -435,11 +345,9 @@ function Budget() {
                                                 : `${formatMoney(limit - spent)} remaining`
                                             }
                                         </span>
-
                                     </div>
 
                                     {percentage >= 80 && (
-
                                         <p className={
                                             exceeded
                                                 ? "budget-warning"
@@ -450,21 +358,13 @@ function Budget() {
                                                 : "You're approaching your spending limit."
                                             }
                                         </p>
-
                                     )}
-
                                 </div>
-
                             );
-
                         })}
-
                     </div>
-
                 )}
-
             </div>
-
         </div>
     );
 }
